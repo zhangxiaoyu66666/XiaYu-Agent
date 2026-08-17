@@ -1,205 +1,207 @@
-# 夏语智能体（Xia Agent Workspace）
+# XiaYu Agent
 
-[官方网站](https://trotskyism666.cn) · [内测申请](https://wj.qq.com/s2/27509788/5yiv/) · [hoi4skill](https://github.com/zhangxiaoyu66666/hoi4skill)
+**English** | [简体中文](README.zh-CN.md)
 
-夏语智能体是面向 Windows 本地项目与《Hearts of Iron IV》Mod 开发的 AI 工作台。系统以真实文件、依赖 Mod、DLC 和游戏本体为数据源，将项目浏览、脚本理解、结构化编辑、AI 协作、诊断与安全写入放在同一个桌面运行时中。
+[Official Website](https://trotskyism666.cn) · [Closed Beta Application](https://wj.qq.com/s2/27509788/5yiv/) · [hoi4skill](https://github.com/zhangxiaoyu66666/hoi4skill)
 
-> 当前处于内测阶段。本 GitHub 页面现阶段用于发布技术说明与公开文档，应用程序源代码将在稳定后完整开放。已开放的独立项目见 [hoi4skill](https://github.com/zhangxiaoyu66666/hoi4skill)。
+XiaYu Agent is a Windows desktop AI workspace for local projects and *Hearts of Iron IV* mod development. It brings project navigation, script intelligence, structured editors, AI collaboration, diagnostics, and guarded file writes into one local runtime backed by real project files, dependency mods, DLC, and the game installation.
 
-![夏语智能体工作区](https://static.trotskyism666.cn/xia-agent-object-storage-20260816-212602/screenshots/%E5%B7%A5%E4%BD%9C%E5%8C%BA.webp)
+> XiaYu Agent is currently in closed beta. This repository publishes the technical documentation first. The complete application source code will be released under the MIT License after the runtime and public interfaces are stable. The independently maintained [hoi4skill](https://github.com/zhangxiaoyu66666/hoi4skill) project is already open source.
 
-## 设计目标
+![XiaYu Agent workspace](https://static.trotskyism666.cn/xia-agent-object-storage-20260816-212602/screenshots/%E5%B7%A5%E4%BD%9C%E5%8C%BA.webp)
 
-夏语智能体解决的不是“让模型生成一段看似合理的 HOI4 代码”，而是以下工程问题：
+## Design Goals
 
-- 从当前 Mod、父 Mod、DLC 与游戏本体中解析实际生效的定义；
-- 保留对象的来源层、覆盖关系和可写目标，不把继承内容误写回依赖目录；
-- 让 AI 获得当前项目、文件、对象、草稿与诊断上下文；
-- 将 AI 输出转换为可预览、可验证、可撤销的本地修改；
-- 在大型 Mod 中保持文件打开、搜索、补全和编辑操作可响应；
-- 为专业编辑器、检查器和外部智能工具提供统一的领域能力。
+XiaYu Agent is not designed to merely produce plausible-looking HOI4 snippets. It addresses the engineering problems around real mod projects:
 
-## 系统架构
+- resolve definitions from the current mod, dependency mods, DLC, and the base game;
+- preserve source layers, override relationships, and writable targets;
+- provide the Agent with the active project, file, object, draft, and diagnostic context;
+- turn model output into changes that can be previewed, validated, reverted, and explicitly saved;
+- keep file opening, search, completion, and editing responsive in large mods;
+- expose shared domain capabilities to specialized editors, validators, and external AI tools.
+
+## Architecture
 
 ```mermaid
 flowchart LR
-    A["本地项目 / 父 Mod / DLC / 游戏本体"] --> B["Project Session"]
-    B --> C["资源清单与有效层解析"]
-    C --> D["HOI4 领域索引"]
-    D --> E["源代码与结构化编辑器"]
-    D --> F["AI 上下文与领域工具"]
+    A["Local project / dependency mods / DLC / base game"] --> B["Project Session"]
+    B --> C["Inventory and effective-layer resolution"]
+    C --> D["HOI4 domain indexes"]
+    D --> E["Source and structured editors"]
+    D --> F["Agent context and domain tools"]
     E --> G["Draft / Preview"]
     F --> G
-    G --> H["项目检查与冲突检测"]
-    H --> I["当前 Mod 写入事务"]
-    I --> J["文件变更监听与增量重建"]
+    G --> H["Validation and conflict detection"]
+    H --> I["Current-mod write transaction"]
+    I --> J["File watcher and incremental rebuild"]
     J --> B
 ```
 
-系统分为六个主要边界：
+The system is divided into six primary boundaries:
 
-| 边界 | 职责 |
+| Boundary | Responsibility |
 | --- | --- |
-| Desktop Runtime | Tauri 窗口、本地文件能力、子进程、系统集成与发行封装 |
-| Project Session | 项目生命周期、文件清单、目录分页、搜索、草稿和变更监听 |
-| Resource Layer | 当前 Mod、父 Mod、DLC、游戏本体与 `replace_path` 的有效资源解析 |
-| HOI4 Domain | 脚本语义、对象目录、引用关系、本地化、GFX、地图及结构化补丁 |
-| Editor Runtime | 标签页、顶栏动作、撤销重做、预览、诊断、保存与生命周期清理 |
-| Agent Runtime | 对话、上下文快照、领域工具调用、任务取消、草稿生成与证据回传 |
+| Desktop Runtime | Tauri windows, local capabilities, child processes, operating-system integration, and release packaging |
+| Project Session | Project lifecycle, inventory, paged directory access, search, drafts, and change watching |
+| Resource Layer | Effective resources across the current mod, dependency mods, DLC, the base game, and `replace_path` |
+| HOI4 Domain | Script semantics, object catalogs, references, localisation, GFX, maps, and structured patches |
+| Editor Runtime | Tabs, top-bar actions, undo/redo, preview, diagnostics, saving, and lifecycle cleanup |
+| Agent Runtime | Conversations, context snapshots, domain tools, cancellation, draft generation, and evidence reporting |
 
-## HOI4 资源层模型
+## HOI4 Resource Layers
 
-普通文本编辑器只知道“文件路径”，但 HOI4 对象的真实语义取决于加载层和覆盖规则。夏语智能体为每个有效资源保留来源身份，并按项目配置解析：
+A plain text editor only sees file paths. In HOI4, the actual meaning of an object depends on load order and override rules. XiaYu Agent retains the source identity of each effective resource and resolves the configured project layers as follows:
 
 ```text
-当前 Mod
-  ↓ 覆盖
-父 Mod / 依赖 Mod（按加载顺序）
-  ↓ 覆盖
+Current mod
+  ↓ overrides
+Dependency mods, in load order
+  ↓ override
 DLC
-  ↓ 覆盖
-游戏本体
+  ↓ overrides
+Base game
 ```
 
-处理规则包括：
+The resource model follows these rules:
 
-- 在遍历前应用 `replace_path`，被高层隐藏的低层资源不会进入有效索引；
-- 搜索、补全、悬停、引用查找和项目检查共享同一套有效资源语义；
-- 诊断可以展示被遮蔽资源作为证据，但不会把它当成当前有效定义；
-- 父 Mod、DLC 与游戏目录只作为依赖源读取；
-- 编辑继承对象时，在当前 Mod 中生成最小覆盖，而不是修改原始来源；
-- 写入目标由当前项目和对象来源共同解析，不依赖猜测路径。
+- `replace_path` is applied before traversal, so masked lower-layer resources never enter the effective index;
+- search, completion, hover, reference lookup, and validation share the same effective-resource semantics;
+- diagnostics may show a masked resource as evidence, but never treat it as the active definition;
+- dependency mods, DLC, and the game installation are read-only sources;
+- editing an inherited object creates the smallest necessary override in the current mod;
+- write targets are resolved from project identity and source provenance rather than guessed paths.
 
-## 项目加载与索引
+## Project Loading and Indexing
 
-项目打开采用分阶段就绪模型：
+Project startup uses staged readiness:
 
-1. 建立项目身份、根目录和依赖配置；
-2. 优先恢复目录状态、文件树和当前工作区；
-3. 在 Rust 后台构建文件清单与有效资源视图；
-4. 按需准备脚本语义、对象引用、本地化、GFX 和地图索引；
-5. 通过文件变更监听只刷新受影响的索引范围。
+1. establish the project identity, root, and dependency configuration;
+2. restore directory state, the file tree, and the current workspace first;
+3. build the file inventory and effective-resource view in Rust background tasks;
+4. prepare script semantics, references, localisation, GFX, and map indexes on demand;
+5. use file watching to refresh only affected index ranges.
 
-前端不执行完整工程扫描、批量文件读取或全量语义解析。后台任务使用有界并发，并具备取消、背压、去重、错误隔离和失败负缓存；交互任务与维护任务使用不同优先级，避免大型索引阻塞当前文件操作。
+The frontend does not scan the whole project, bulk-read files, or perform full semantic parsing. Background work uses bounded concurrency with cancellation, backpressure, deduplication, error isolation, and negative caching. Interactive work and maintenance work have separate priorities so that large indexes do not block the active file.
 
-## 编辑事务
+## Edit Transactions
 
-所有结构化编辑器使用同一类写入链路：
+Structured editors use a shared write pipeline:
 
 ```text
 Parse → Draft → Preview / Diff → Validate → Commit → Reindex
 ```
 
-- **Parse**：从真实文件和有效依赖层读取对象；
-- **Draft**：修改先进入内存草稿，不直接覆盖源文件；
-- **Preview / Diff**：展示字段、文件和文本变化；
-- **Validate**：检查语法、引用、资源、本地化和领域约束；
-- **Commit**：执行路径校验、外部变更指纹检查和原子写入；
-- **Reindex**：写入后由统一变更通道刷新项目树、搜索、补全与对象视图。
+- **Parse:** load the object from real files and effective dependency layers.
+- **Draft:** keep modifications in memory instead of overwriting source immediately.
+- **Preview / Diff:** show field, file, and text changes before saving.
+- **Validate:** check syntax, references, assets, localisation, and domain constraints.
+- **Commit:** enforce path policy, external-change fingerprints, confirmation, and atomic writes.
+- **Reindex:** refresh the project tree, search, completion, and object views through one change channel.
 
-结构化补丁尽量保留未修改字段、注释、顺序和换行。撤销、重做、脏状态与顶栏动作由共享编辑器生命周期管理，编辑器关闭或切换时会清理事件和异步任务。
+Structured patches preserve unrelated fields, comments, ordering, and line endings where possible. Undo, redo, dirty state, and top-bar actions are managed by the shared editor lifecycle; closing or switching editors clears their actions, events, and asynchronous work.
 
-## AI 上下文模型
+## Agent Context
 
-Agent 不直接接收整个项目文本。每轮任务按需组装上下文：
+The Agent does not receive an entire project dump. Each task assembles only the context it needs:
 
-- 当前项目及其资源层配置；
-- 当前文件、选区和结构化对象；
-- 未保存草稿及其版本；
-- 相关定义、调用方、本地化和资源证据；
-- 当前诊断、保存能力与可写范围。
+- the active project and resource-layer configuration;
+- the current file, selection, and structured object;
+- unsaved drafts and their revisions;
+- related definitions, callers, localisation, and asset evidence;
+- current diagnostics, save capabilities, and writable boundaries.
 
-领域工具负责查询真实项目，模型负责理解目标和生成草稿。工具结果带有文件、对象与来源信息，最终修改仍进入编辑事务，不允许 AI 绕过预览和保存边界直接写入依赖层。
+Domain tools query the real project; the model interprets the request and produces a draft. Tool results retain file, object, and source information. Final changes still go through the edit transaction, so the Agent cannot bypass preview and save policy to write into dependency layers.
 
-## 已接入的专业工作区
+## Specialized Workspaces
 
-| 领域 | 当前能力 |
+| Domain | Current capabilities |
 | --- | --- |
-| 国策 | 树结构、前置关系、效果、引用、图标、本地化与源码 |
-| 事件与决议 | 对象编辑、跨文件引用、调用关系、本地化与资源检查 |
-| 国家内容 | 国家历史、民族精神、角色、头像、意识形态与标签目录 |
-| 军事系统 | 单位、OOB、师模板、装备需求、特质与部署信息 |
-| 科技与工业 | 科技树、动态修正、军工机构 MIO 与相关脚本语义 |
-| 地图 | 省份、州、战略区、补给、胜利点、国家归属与地图资源 |
-| 本地化 | YML key、颜色、图标、变量、动态文本、翻译草稿与安全写回 |
-| 资源 | GFX、旗帜、GUI、DDS、TGA、图片、音频与电台工作流 |
-| 源代码 | 补全、悬停解释、定义定位、引用查询和结构诊断 |
+| National focuses | Tree structure, prerequisites, effects, references, icons, localisation, and source |
+| Events and decisions | Object editing, cross-file references, call relationships, localisation, and asset checks |
+| Country content | Country history, national spirits, characters, portraits, ideologies, and tag catalogs |
+| Military systems | Units, OOB, division templates, equipment requirements, traits, and deployment data |
+| Technology and industry | Technology trees, dynamic modifiers, military industrial organizations, and script semantics |
+| Maps | Provinces, states, strategic regions, supply, victory points, ownership, and map resources |
+| Localisation | YML keys, colors, icons, variables, dynamic text, translation drafts, and safe write-back |
+| Assets | GFX, flags, GUI, DDS, TGA, images, audio, and radio workflows |
+| Source code | Completion, hover explanations, definition navigation, references, and structured diagnostics |
 
-不适合结构化处理的文件始终可以回到源代码编辑器。专业工作区与源码模式共享草稿、诊断和保存状态。
+Files that do not have a structured workflow can always be opened in the source editor. Structured and source modes share drafts, diagnostics, and save state.
 
-## 项目检查
+## Project Validation
 
-检查器支持两种作用域：
+The validator supports two explicit scopes:
 
-- **当前文件**：使用编辑器内尚未保存的草稿；
-- **整体项目**：检查当前 Mod，并结合依赖层中的有效定义解析引用。
+- **Current file:** validates the unsaved editor draft.
+- **Entire project:** validates the current mod while resolving references against effective dependency layers.
 
-诊断包含严重级别、文件、行号和证据来源，可直接回到对应源码位置。检查器与编辑器、补全和 AI 工具共享领域索引，避免同一规则在多个入口产生不同结果。
+Diagnostics include severity, file, line, and evidence provenance, and can navigate back to the relevant source. The validator, editors, completion system, and Agent tools use the same domain indexes to avoid conflicting answers across entry points.
 
-## 扩展接口
+## Extension Interfaces
 
 ### MCP
 
-向兼容客户端提供项目搜索、对象读取、脚本检查、GFX、本地化等 HOI4 领域能力；夏语智能体也可以连接外部 MCP 服务。
+XiaYu Agent exposes HOI4 project search, object reads, script diagnostics, GFX, localisation, and other domain capabilities to compatible clients. It can also connect to external MCP servers.
 
 ### Skill
 
-支持标准 `SKILL.md` 目录或 ZIP 包的安装、更新、删除和运行时加载。普通 Skill 为 Agent 提供专业工作流程；Template Skill 可以按项目绑定文本结构与表达合同。制作、打包和安装方法见 [《Skill 系统》](docs/agent-skill-system.md)，公开实现示例见 [hoi4skill](https://github.com/zhangxiaoyu66666/hoi4skill)。
+Standard `SKILL.md` directories and ZIP archives can be installed, updated, removed, and loaded at runtime. Ordinary Skills provide professional workflows to the Agent; Template Skills bind structured writing contracts to a project. See [Skill System](docs/agent-skill-system.md). The open-source [hoi4skill](https://github.com/zhangxiaoyu66666/hoi4skill) project is a production example.
 
 ### XIAPACK
 
-XIAPACK 用于扩展文件识别、编辑器、诊断器、导出器、命令和受控 Agent 工具。扩展通过宿主 API 访问项目能力，并使用宿主的权限、草稿和提交链路，不自行绕过文件边界。
+XIAPACK extends file recognition, editors, diagnostics, exporters, commands, and controlled Agent tools. Extensions reach project capabilities through the Host API and reuse the host permission, draft, and commit pipeline instead of bypassing file boundaries.
 
-完整协议、权限、沙箱、RPC 与生命周期说明见 [《XIAPACK 插件系统》](docs/XIAPACK_PLUGIN_SYSTEM.md)。
+See [XIAPACK Plugin System](docs/XIAPACK_PLUGIN_SYSTEM.md) for the package format, permissions, sandbox, RPC surface, and lifecycle.
 
-### 桌宠与主题
+### Desktop Pets and Themes
 
-桌宠包使用 `.xiadevpet`，提供固定图集合约、九种运行状态和可选角色人格；主题包使用 `.xiadev-theme`，只允许配置受控颜色令牌与图片槽位，二者都不执行任意代码。
+Desktop pet packages use `.xiadevpet` and contain a fixed animation atlas, nine runtime states, and an optional default persona. Theme packages use `.xiadev-theme` and are limited to approved color tokens and image slots. Neither format executes arbitrary code.
 
-- [《桌宠包制作说明》](docs/xiadevpet-package-format.md)
-- [《主题包制作说明》](docs/xiadev-theme-pack.md)
+- [Desktop Pet Package Guide](docs/xiadevpet-package-format.md)
+- [Theme Package Guide](docs/xiadev-theme-pack.md)
 
-## 技术栈
+## Technology Stack
 
-| 层 | 技术 |
+| Layer | Technology |
 | --- | --- |
-| Desktop | Tauri 2、Rust、WebView2 |
-| UI | Vite 8、ES Modules、Fluent UI Web Components |
-| Editor | CodeMirror 6、Monaco Editor |
-| Async / Parallel | Tokio、Rayon、有界后台调度 |
-| Agent | OpenCode runtime、MCP SDK、Skill runtime |
-| Media / Search | FFmpeg、FFprobe、ripgrep sidecar |
+| Desktop | Tauri 2, Rust, WebView2 |
+| UI | Vite 8, ES modules, Fluent UI Web Components |
+| Editors | CodeMirror 6, Monaco Editor |
+| Async / Parallel | Tokio, Rayon, bounded background scheduling |
+| Agent | OpenCode runtime, MCP SDK, Skill runtime |
+| Media / Search | FFmpeg, FFprobe, ripgrep sidecar |
 
-Windows 发行包会携带编译后的前端、Agent runtime 和所需 sidecar。最终用户不需要单独安装 Node.js、npm 或 Bun；这些工具只属于源码开发和构建环境。
+Windows releases bundle the compiled frontend, Agent runtime, and required sidecars. End users do not need Node.js, npm, or Bun; those tools belong only to source development and builds.
 
-## 数据与网络边界
+## Data and Network Boundaries
 
-- 项目扫描、索引、草稿、编辑和写入在本机完成；
-- 应用不要求把整个 Mod 上传到夏语服务器；
-- 使用本地模型时，推理可以完全留在本机；
-- 使用云端模型时，仅当前任务选择的对话和项目上下文会发送给用户配置的模型服务商；
-- 外部 MCP、模型和扩展具有独立的数据边界，具体行为取决于用户启用的服务与权限。
+- Project scanning, indexing, drafts, editing, and writes run locally.
+- The application does not require uploading an entire mod to XiaYu servers.
+- With a local model, inference can remain on the user's machine.
+- With a cloud model, only the conversation and project context selected for the current task are sent to the configured provider.
+- External MCP servers, model providers, and extensions have independent data boundaries determined by what the user enables.
 
-## 当前公开状态
+## Public Status
 
-| 内容 | 状态 |
+| Component | Status |
 | --- | --- |
-| 夏语智能体 Windows 应用 | 内测中 |
-| 夏语智能体技术文档 | 逐步公开 |
-| 夏语智能体程序源代码 | 稳定后完整开放 |
-| [hoi4skill](https://github.com/zhangxiaoyu66666/hoi4skill) | 已开放 |
-| 其他 Paradox 游戏编辑器 | 仅保留扩展入口，尚未作为完整功能发布 |
+| XiaYu Agent for Windows | Closed beta |
+| Technical documentation | Published incrementally |
+| Application source code | Full release after stabilization |
+| [hoi4skill](https://github.com/zhangxiaoyu66666/hoi4skill) | Open source |
+| Editors for other Paradox games | Extension points only; not released as complete products |
 
-在应用源代码开放时，本页将补充可复现的开发环境、构建命令、测试矩阵、贡献流程和发行校验说明。在此之前，不提供无法由公开源码验证的构建步骤。
+When the application source is released, this page will include a reproducible development environment, build commands, test matrix, contribution workflow, and release validation. Until then, it intentionally does not publish build instructions that cannot be verified from public source.
 
-## 许可证
+## License
 
-夏语智能体采用 [MIT License](LICENSE)。当前公开文档以及稳定后开放的项目源代码均按该许可证提供。
+XiaYu Agent is available under the [MIT License](LICENSE). The public documentation and the application source code released after stabilization use this license.
 
-项目引用的第三方依赖、游戏名称、Mod 内容、图片、字体、音频及其他素材不因本仓库许可证而改变权利归属，使用时应同时遵守其各自许可证和授权条件。
+Third-party dependencies, game names, mod content, images, fonts, audio, and other assets retain their respective ownership and license terms.
 
-## 非官方声明
+## Unofficial Project Notice
 
-夏语智能体是独立开发的非官方 Mod 创作辅助工具，不隶属于 Paradox Interactive。
+XiaYu Agent is an independent, unofficial modding tool and is not affiliated with Paradox Interactive.
 
-项目不包含、不提供、不分发《Hearts of Iron IV》游戏本体或第三方 Mod 资产。使用第三方代码、素材、设定、翻译和 Mod 内容时，请遵守相应许可证与社区规则。
+This project does not include, provide, or redistribute *Hearts of Iron IV*, third-party mod assets, or other proprietary game content. Follow the relevant licenses and community rules when using third-party code, artwork, settings, translations, or mod content.

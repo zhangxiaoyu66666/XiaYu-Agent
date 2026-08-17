@@ -1,60 +1,62 @@
-# XIAPACK 插件系统
+# XIAPACK Plugin System
 
-XIAPACK 是夏语智能体的第三方功能扩展格式。插件以 `.xiapack` 包安装，可以贡献文件识别、对象类型、GUI 编辑器、命令、诊断器和导出器，但不能直接进入主 WebView，也不能绕过宿主访问磁盘或提交 Mod 修改。
+**English** | [简体中文](XIAPACK_PLUGIN_SYSTEM.zh-CN.md)
 
-| 项目 | 当前值 |
+XIAPACK is the third-party functional extension format for XiaYu Agent. A `.xiapack` can contribute file recognition, object types, GUI editors, commands, validators, and exporters. It cannot enter the main WebView, access the filesystem directly, or bypass the host when committing mod changes.
+
+| Item | Current value |
 | --- | --- |
-| 包扩展名 | `.xiapack` |
+| Package extension | `.xiapack` |
 | Manifest schema | `xia.extension.package.v1` |
 | Host API | `1.0` |
-| UI runtime | 沙箱 iframe + `postMessage` RPC |
-| 安装来源 | 用户选择的本地包 |
-| 平台状态 | 内测技术预览 |
+| UI runtime | Sandboxed iframe with `postMessage` RPC |
+| Installation source | Local package selected by the user |
+| Platform status | Closed-beta technical preview |
 
-> 夏语智能体尚未公开应用源码和独立 SDK 发行包。本说明记录当前已实现协议；公开 SDK、JSON Schema、参考插件和兼容性测试将在程序稳定并开源时一并发布。
+> The application source and standalone SDK package have not been released yet. This document describes the protocol currently implemented. The public SDK, JSON Schema, reference extension, and compatibility tests will be published when the application is stable and open sourced.
 
-## 1. 插件不是什么
+## 1. What XIAPACK Is Not
 
-夏语有多种扩展机制，它们的权限和用途不同：
+XiaYu Agent provides several extension mechanisms with different purposes and permissions:
 
-| 类型 | 用途 | 是否执行 UI 代码 | 是否接触项目文件 |
+| Format | Purpose | Executes UI code | Project file access |
 | --- | --- | --- | --- |
-| XIAPACK | 编辑器、命令、诊断、导出与受控 Agent 能力 | 是，运行在沙箱中 | 只能通过声明权限的 Host RPC |
-| Skill | 为 AI 提供知识、提示和可复用工作流 | 否 | 由 Agent 工具权限决定 |
-| 语言包 | 增加界面翻译 | 否 | 否 |
-| 主题包 | 增加视觉主题 | 否 | 否 |
-| 桌宠包 | 增加角色动画和角色资料 | 否 | 否 |
+| XIAPACK | Editors, commands, diagnostics, exports, and controlled Agent capabilities | Yes, inside a sandbox | Only through declared Host RPC permissions |
+| Skill | Knowledge, instructions, and reusable Agent workflows | No | Determined by Agent tool permissions |
+| Language pack | UI translations | No | No |
+| Theme package | Visual themes | No | No |
+| Desktop pet package | Character animation and persona data | No | No |
 
-XIAPACK 不是 Node 插件、Tauri 插件或动态链接库。V1 明确拒绝 `.exe`、`.dll`、`.msi`、`.bat`、`.cmd`、`.ps1`、`.com` 和 `.scr` 等原生载荷。
+XIAPACK is not a Node plugin, Tauri plugin, or dynamic library. V1 rejects native payloads such as `.exe`, `.dll`, `.msi`, `.bat`, `.cmd`, `.ps1`, `.com`, and `.scr`.
 
-## 2. 信任边界
+## 2. Trust Boundary
 
 ```mermaid
 flowchart LR
-    A[".xiapack 文件"] --> B["Rust Archive Validator"]
-    B --> C["Manifest / 版本 / 完整性 / 签名检查"]
-    C --> D["Staging + 原子安装"]
-    D --> E["SQLite Extension Registry"]
-    E --> F["权限确认与启用"]
+    A[".xiapack file"] --> B["Rust archive validator"]
+    B --> C["Manifest / version / integrity / signature checks"]
+    C --> D["Staging and atomic install"]
+    D --> E["SQLite extension registry"]
+    E --> F["Permission review and enablement"]
     F --> G["Sandboxed iframe"]
-    G --> H["postMessage RPC Broker"]
-    H --> I["只读项目快照与 HOI4 领域服务"]
-    H --> J["Host-owned Draft"]
-    J --> K["预览 / 用户确认 / 冲突检查"]
-    K --> L["当前 Mod 原子写入"]
+    G --> H["postMessage RPC broker"]
+    H --> I["Read-only project snapshots and HOI4 services"]
+    H --> J["Host-owned draft"]
+    J --> K["Preview / confirmation / conflict checks"]
+    K --> L["Atomic write to the current mod"]
 ```
 
-可信边界位于宿主：
+The trusted boundary remains inside the host:
 
-- Rust 管理安装、注册表、权限复检、项目路径、文件读取和最终提交；
-- 主界面只加载 Rust 返回的已验证包快照；
-- 插件 iframe 被视为不可信输入源；
-- 插件提交的路径、能力、文件指纹和内容会在宿主端重新验证；
-- 插件只能提出草稿，不能申请或获得直接文件写入权限。
+- Rust owns installation, the registry, permission revalidation, project paths, reads, and final commits.
+- The main UI loads only package snapshots already validated by Rust.
+- Extension iframes are treated as untrusted input.
+- Paths, capabilities, fingerprints, and content supplied by an extension are revalidated by the host.
+- An extension can propose a draft, but cannot request direct filesystem write access.
 
-## 3. 包结构
+## 3. Package Layout
 
-最小包结构：
+Minimum package:
 
 ```text
 com.example.hoi4-editor.xiapack
@@ -66,7 +68,7 @@ com.example.hoi4-editor.xiapack
    └─ extension.css
 ```
 
-可选签名包：
+Optional signed package:
 
 ```text
 com.example.hoi4-editor.xiapack
@@ -76,31 +78,28 @@ com.example.hoi4-editor.xiapack
 └─ ui/...
 ```
 
-`.xiapack` 本身是 ZIP 容器。安装器当前执行以下检查：
+A `.xiapack` is a ZIP container. The installer currently enforces:
 
-- 压缩包不超过 64 MiB；
-- 解压后总大小不超过 64 MiB；
-- 最多 256 个条目；
-- 单个条目不超过 16 MiB；
-- `manifest.json` 不超过 256 KiB；
-- `integrity.json` 不超过 512 KiB；
-- 禁止绝对路径、反斜杠、盘符、空路径段、`.` 和 `..`；
-- 禁止符号链接、重复路径和 Windows 大小写碰撞；
-- 禁止原生可执行载荷；
-- `integrity.json` 必须完整覆盖除自身和签名外的所有文件；
-- 解压时逐文件复算 SHA-256，校验完成前不会进入正式包目录。
+- 64 MiB maximum archive size and 64 MiB maximum unpacked size;
+- at most 256 entries and at most 16 MiB per entry;
+- `manifest.json` up to 256 KiB and `integrity.json` up to 512 KiB;
+- no absolute paths, backslashes, drive prefixes, empty path segments, `.` or `..`;
+- no symbolic links, duplicate paths, or Windows case-folding collisions;
+- no native executable payloads;
+- complete `integrity.json` coverage for every file except the integrity file and signature;
+- SHA-256 verification while extracting, before any file reaches the installed package directory.
 
-包先解压到 staging，全部通过后再原子移动到：
+Packages are extracted to staging and atomically moved to:
 
 ```text
 %LOCALAPPDATA%\XiaAgent\extensions\packages\<extension-id>\<version>
 ```
 
-安装状态由同目录下的 SQLite 注册表统一管理，Mod 目录中不会出现插件包、注册表或运行日志。
+Installation state is stored in one SQLite registry beside the package root. The user's mod directory never receives extension packages, registry files, or runtime logs.
 
 ## 4. Manifest
 
-完整 Manifest 以 JSON Schema 为准。下面是一个可工作的最小编辑器声明：
+The eventual JSON Schema is authoritative. The following is a working minimum editor declaration:
 
 ```json
 {
@@ -162,26 +161,26 @@ com.example.hoi4-editor.xiapack
 }
 ```
 
-### 4.1 必填字段
+### 4.1 Required Fields
 
-| 字段 | 规则 |
+| Field | Rule |
 | --- | --- |
-| `schema` | 当前只能为 `xia.extension.package.v1` |
-| `id` | 至少三段的反向域名式 ID，只允许小写字母、数字和连字符 |
-| `name` | 1–120 个字符 |
-| `version` | 合法 SemVer |
-| `publisher` | 1–120 个字符 |
-| `license` | 必须声明，最长 80 个字符 |
-| `apiVersion` | 当前只能为 `1.0` |
-| `host` | 宿主最低版本与不包含上界，安装时按 SemVer 检查 |
-| `games` | 至少声明一个游戏 ID |
-| `entrypoints` | UI 入口必须位于 `ui/` 下并以 `.html` 结尾 |
+| `schema` | Must be `xia.extension.package.v1` |
+| `id` | Reverse-domain ID with at least three segments; lowercase letters, digits, and hyphens only |
+| `name` | 1–120 characters |
+| `version` | Valid SemVer |
+| `publisher` | 1–120 characters |
+| `license` | Required; no more than 80 characters |
+| `apiVersion` | Currently `1.0` only |
+| `host` | Inclusive minimum and exclusive maximum host versions, checked as SemVer |
+| `games` | At least one game ID |
+| `entrypoints` | UI entry must be an `.html` file below `ui/` |
 
-`activationEvents` 已进入数据结构，但当前运行时仍以“已启用状态 + contribution 匹配”为实际激活条件；不要依赖该字段实现延迟激活语义。
+`activationEvents` exists in the data model, but the runtime currently activates extensions through enabled state and contribution matching. Do not rely on it for lazy-activation semantics yet.
 
-### 4.2 完整性与签名
+### 4.2 Integrity and Signatures
 
-`integrity.json` 的格式为：
+`integrity.json` has this shape:
 
 ```json
 {
@@ -195,76 +194,72 @@ com.example.hoi4-editor.xiapack
 }
 ```
 
-签名是可选的：
+Signing is optional:
 
-1. Manifest 的 `publisherKey` 保存 Base64 编码的 Ed25519 公钥；
-2. `signature.ed25519` 保存对原始 `integrity.json` 字节签名后的 Base64 文本；
-3. 安装器验证签名并记录 `verified` 或 `unsigned` 状态；
-4. 存在签名但公钥缺失、编码错误或签名无效时，安装会失败。
+1. `publisherKey` in the manifest contains a Base64-encoded Ed25519 public key.
+2. `signature.ed25519` contains Base64 text for the signature over the original `integrity.json` bytes.
+3. The installer records the package as `verified` or `unsigned`.
+4. A present signature with a missing key, invalid encoding, or invalid signature rejects the installation.
 
-当前公钥由 Manifest 自身携带，因此签名能证明“包内容与该密钥一致”，但不能独立证明发布者现实身份。平台级发布者信任目录、密钥撤销和市场分发仍未开放。
+Because the public key is carried by the manifest itself, this proves that the package content matches that key; it does not independently prove the publisher's real-world identity. A platform trust directory, key revocation, and marketplace distribution are not public capabilities yet.
 
-## 5. 权限模型
+## 5. Permission Model
 
-权限默认拒绝。未声明的 RPC 会返回权限错误；带文件范围的权限还必须通过 glob 匹配。
+Permissions are denied by default. Undeclared RPC methods return a permission error. File-scoped capabilities must also match a declared glob.
 
-| Capability | 范围 | 能力 |
+| Capability | Scope | Effect |
 | --- | --- | --- |
-| `project.read` | 必须声明 `patterns` | 分页列出并读取匹配的 UTF-8 项目文本 |
-| `project.draft.propose` | 必须声明 `patterns` | 为匹配文件提出单文件或批量文本草稿 |
-| `hoi4.clausewitz.ast.query` | 无文件 glob | 使用宿主解析器解析 Clausewitz 候选文本 |
-| `hoi4.localisation.read` | 无文件 glob | 按当前项目资源层解析本地化 key |
-| `hoi4.script.completion` | 无文件 glob | 使用宿主 HOI4 脚本补全 |
-| `hoi4.source.inspect` | 无文件 glob | 检查光标位置的脚本语义和引用 |
-| `hoi4.source.diagnostics` | 无文件 glob | 请求宿主的文件诊断 |
-| `hoi4.catalog.query` | 无文件 glob | 分页查询 modifier、trait 等宿主目录 |
+| `project.read` | `patterns` required | Page and read matching UTF-8 project text |
+| `project.draft.propose` | `patterns` required | Propose single-file or batch text drafts for matching paths |
+| `hoi4.clausewitz.ast.query` | No file glob | Parse candidate Clausewitz text through the host parser |
+| `hoi4.localisation.read` | No file glob | Resolve localisation keys through current project layers |
+| `hoi4.script.completion` | No file glob | Query host HOI4 script completion |
+| `hoi4.source.inspect` | No file glob | Inspect semantics and references at an offset |
+| `hoi4.source.diagnostics` | No file glob | Request file diagnostics |
+| `hoi4.catalog.query` | No file glob | Page host catalogs such as modifiers and traits |
 
-路径权限还有两条硬限制：
+Path capabilities have additional hard limits:
 
-- glob 不能指向 `.git/` 或 `.xia-*` 私有目录；
-- 读取与草稿目标必须位于当前项目根目录内，符号链接和逃逸路径会被拒绝。
+- globs cannot target `.git/` or private `.xia-*` directories;
+- reads and draft targets must remain under the active project root, with symlink and escape checks.
 
-`project.draft.propose` 不等于 `project.write`。V1 没有直接写权限，也不存在启动进程、Shell、任意网络或密钥访问权限。
+`project.draft.propose` is not `project.write`. V1 has no direct write capability and no process, shell, arbitrary network, or credential access.
 
-## 6. Contribution 类型
+## 6. Contributions
 
-| Contribution | 作用 |
+| Contribution | Purpose |
 | --- | --- |
-| `objectTypes` | 声明新的领域对象类型 |
-| `objectProviders` | 声明对象类型与项目文件来源的关系 |
-| `editors` | 注册独立、替换、增强或后备 GUI 编辑器 |
-| `commands` | 向宿主动作注册表贡献命令 |
-| `validators` | 提交结构化诊断结果 |
-| `exporters` | 生成由用户选择位置保存的导出文件 |
+| `objectTypes` | Declare a domain object type |
+| `objectProviders` | Associate an object type with project file sources |
+| `editors` | Register standalone, replacement, augmentation, or fallback GUI editors |
+| `commands` | Add actions to the host command registry |
+| `validators` | Report structured diagnostics |
+| `exporters` | Produce data saved to a user-selected location |
 
-`commands`、`validators` 和 `exporters` 的 ID 必须使用插件 ID 作为命名空间，例如：
+Command, validator, and exporter IDs must be namespaced by the extension ID, for example `com.example.hoi4-bop-editor.validate`.
 
-```text
-com.example.hoi4-bop-editor.validate
-```
+Editor open modes:
 
-编辑器支持四种文件打开模式：
-
-| 模式 | 行为 |
+| Mode | Behavior |
 | --- | --- |
-| `standalone` | 作为独立工作区入口，不依赖当前文件 |
-| `replace` | 匹配文件时作为主编辑器，优先于内置路由 |
-| `augment` | 保留原编辑器，在侧栏增加插件面板 |
-| `fallback` | 没有更高优先级替换项时接管文件 |
+| `standalone` | Independent workspace entry without a current file |
+| `replace` | Primary editor for matching files, ahead of built-in routing |
+| `augment` | Adds a side panel while preserving the original editor |
+| `fallback` | Handles the file only when no higher-priority replacement matches |
 
-多个插件同时匹配时按 `priority` 从高到低排序，允许范围为 -1000 到 1000。
+When several extensions match, `priority` sorts them from highest to lowest. The valid range is -1000 to 1000.
 
-## 7. UI 沙箱
+## 7. UI Sandbox
 
-插件 UI 使用：
+Extension UI runs in:
 
 ```html
 <iframe sandbox="allow-scripts" referrerpolicy="no-referrer">
 ```
 
-宿主不会增加 `allow-same-origin`。插件因此不能读取主窗口 DOM、全局状态、Cookie、Tauri API 或其他插件 frame。
+The host does not add `allow-same-origin`. An extension therefore cannot access the main DOM, global state, cookies, Tauri APIs, or other extension frames.
 
-当前 CSP 为：
+The current Content Security Policy is:
 
 ```text
 default-src 'none';
@@ -280,11 +275,11 @@ form-action 'none';
 base-uri 'none';
 ```
 
-插件不能直接发起 HTTP/WebSocket 请求。与宿主的通信只能通过 `xiadev-extension-v1` 的 `postMessage` RPC。每个 frame 都有独立 `instanceId` 和递增 `generation`，旧 frame 或伪造实例发出的消息会被拒绝。
+Extensions cannot initiate HTTP or WebSocket requests. Host communication is limited to `xiadev-extension-v1` `postMessage` RPC. Each frame receives an independent `instanceId` and increasing `generation`; stale frames and forged instance messages are rejected.
 
 ## 8. Host RPC
 
-SDK 当前提供通用 `call(method, params)`，以及编辑器文档会话的便捷封装。
+The SDK exposes a generic `call(method, params)` and editor document helpers:
 
 ```js
 const client = createXiapackRpcClient()
@@ -302,48 +297,48 @@ await client.editor.updateDocument({
 })
 
 client.editor.onRestore(({ content, dirty }) => {
-  // 响应宿主撤销、重做或草稿恢复
+  // Respond to host undo, redo, or draft restoration.
 })
 ```
 
-### 8.1 当前 RPC 清单
+### 8.1 Current RPC Surface
 
-| Method | 说明 |
+| Method | Description |
 | --- | --- |
-| `host.getContext` | 返回游戏、语言、插件、编辑器、当前文件、文档草稿和领域快照信息 |
-| `host.updateDocument` | 更新宿主管理的当前文档草稿 |
-| `host.clearDocument` | 丢弃当前文档草稿 |
-| `project.listFiles` | 按授权 glob 分页列出项目文件，每页最多 500 条 |
-| `project.cancelList` | 取消正在进行的文件枚举 |
-| `project.readText` | 读取授权范围内的 UTF-8 文本和 SHA-256 指纹 |
-| `hoi4.clausewitz.parse` | 使用宿主解析器解析候选文本 |
-| `hoi4.localisation.resolve` | 解析最多 256 个本地化 key |
-| `hoi4.script.complete` | 请求 HOI4 脚本补全 |
-| `hoi4.source.inspect` | 请求光标语义检查 |
-| `hoi4.source.diagnostics` | 请求文件级诊断 |
-| `hoi4.catalog.query` | 查询 modifier 或 trait 目录，每页最多 100 条 |
-| `draft.proposeText` | 预览并请求提交单文件草稿 |
-| `draft.proposeBatch` | 预览并请求提交最多 64 个文件的批量草稿 |
-| `validator.report` | 向宿主提交最多 500 条匹配声明范围的诊断 |
-| `exporter.produce` | 生成导出数据，并由用户选择工程外保存位置 |
+| `host.getContext` | Game, locale, extension, editor, current file, document draft, and domain snapshot |
+| `host.updateDocument` | Update the host-owned current document draft |
+| `host.clearDocument` | Discard the current document draft |
+| `project.listFiles` | Page paths matching an authorized glob, up to 500 per page |
+| `project.cancelList` | Cancel a running enumeration |
+| `project.readText` | Read authorized UTF-8 text and its SHA-256 fingerprint |
+| `hoi4.clausewitz.parse` | Parse candidate text with the host parser |
+| `hoi4.localisation.resolve` | Resolve up to 256 localisation keys |
+| `hoi4.script.complete` | Request HOI4 script completion |
+| `hoi4.source.inspect` | Inspect source semantics at an offset |
+| `hoi4.source.diagnostics` | Request file diagnostics |
+| `hoi4.catalog.query` | Query modifier or trait catalogs, up to 100 items per page |
+| `draft.proposeText` | Preview and request a single-file commit |
+| `draft.proposeBatch` | Preview and request a batch of up to 64 files |
+| `validator.report` | Submit up to 500 diagnostics within the declared scope |
+| `exporter.produce` | Produce export data for a user-selected destination outside the project |
 
-项目文本、候选脚本和单个宿主文档会话当前限制为 2 MiB、2 MiB 和 8 MiB。超出限制时插件应使用分页、摘要或领域目录 RPC，而不是尝试传输整个大型工程。
+Project text and candidate script payloads are limited to 2 MiB; one host document session is limited to 8 MiB. Use paging, summaries, or domain catalog RPC for large projects.
 
-## 9. 宿主管理的文档会话
+## 9. Host-Owned Document Sessions
 
-文件编辑器不自行维护保存协议。调用 `host.updateDocument` 后，草稿进入宿主的项目隔离文档会话，并自动接入：
+File editors do not implement their own save protocol. After `host.updateDocument`, the draft enters a project-isolated host session and automatically participates in:
 
-- 顶栏保存、全部保存与脏状态；
-- 关闭标签页前确认；
-- 撤销和重做；
-- Agent 当前编辑器上下文；
-- 项目切换隔离；
-- 文件指纹冲突检查；
-- 保存成功后的项目增量刷新。
+- top-bar Save, Save All, and dirty state;
+- close-tab confirmation;
+- undo and redo, with up to 10 snapshots per document;
+- current-editor context for the Agent;
+- project-switch isolation;
+- fingerprint conflict detection;
+- incremental project refresh after a successful save.
 
-撤销历史当前每个文档保留最多 10 个快照。宿主通过 `document.restore` 事件把撤销、重做或恢复后的内容发回插件 UI。
+The host sends undo, redo, and restored content back to the extension through `document.restore`.
 
-如果编辑器在 Manifest 中声明 Agent 配置：
+An editor can declare Agent context:
 
 ```json
 {
@@ -355,111 +350,94 @@ client.editor.onRestore(({ content, dirty }) => {
 }
 ```
 
-它只决定 Agent 上下文类型和允许的编辑操作，不会给插件增加文件系统权限。
+This selects the Agent context shape and permitted editing operations. It does not grant the extension additional filesystem permissions.
 
-## 10. 草稿与提交
-
-单文件写入链路：
+## 10. Draft and Commit Pipeline
 
 ```text
-插件生成文本
-  → project.draft.propose 权限复检
-  → 目标路径与 expectedFingerprint 检查
-  → Clausewitz 文件重新解析
-  → 生成 diff 与 previewToken
-  → 宿主显示确认
-  → 再次检查指纹和 previewToken
-  → 工程外备份
-  → 原子替换
-  → 通知项目索引增量刷新
+Extension produces text
+  → revalidate project.draft.propose
+  → validate target path and expectedFingerprint
+  → parse Clausewitz candidates again
+  → produce diff and previewToken
+  → show host confirmation
+  → revalidate fingerprint and previewToken
+  → create backup outside the project
+  → atomically replace the file
+  → notify incremental project indexes
 ```
 
-对 `.txt`、`.gui` 和 `.gfx` 候选内容，宿主会在预览和提交前使用统一 Clausewitz 解析器校验。插件不能用自带解析结果绕过宿主验证。
+Candidate `.txt`, `.gui`, and `.gfx` content is validated with the shared Clausewitz parser during preview and again before commit. An extension cannot use its own parser result to bypass host validation.
 
-批量草稿最多包含 64 个不重复目标。宿主先生成整体预览；提交过程中任一写入失败时，会按已记录的原内容回滚本次已写文件。批量支持不意味着插件拥有任意目录权限，每个目标仍独立执行 capability 和 glob 校验。
+A batch may contain up to 64 unique targets. The host creates one combined preview and rolls back files already written if any later write fails. Every target still receives independent capability and glob checks.
 
-## 11. Source Intelligence 租约
+## 11. Source Intelligence Leases
 
-`hoi4.source.inspect`、`hoi4.source.diagnostics` 和 `hoi4.catalog.query` 使用宿主签发的项目租约：
+`hoi4.source.inspect`, `hoi4.source.diagnostics`, and `hoi4.catalog.query` use project leases issued by the host:
 
-- 租约绑定插件 ID、版本、项目身份和 environment snapshot；
-- 空闲 15 分钟过期；
-- 项目切换、快照变化、插件停用或删除时撤销；
-- 租约 ID 只由宿主代理使用，不暴露给插件 UI；
-- 全局并发上限为 6，每个插件并发上限为 2；
-- 请求具有超时、响应大小限制、速率限制和取消；
-- 审计只记录插件、RPC、项目/快照 ID、耗时、数量和稳定结果码，不记录查询文本与文件内容；
-- 审计保留期为 30 天，可由用户导出或清除。
+- a lease binds extension ID, version, project identity, and environment snapshot;
+- it expires after 15 minutes of inactivity;
+- project changes, snapshot changes, disablement, or deletion revoke it;
+- lease IDs remain inside the host broker and are not exposed to the iframe;
+- global concurrency is limited to 6 and per-extension concurrency to 2;
+- requests have timeouts, response limits, rate limits, and cancellation;
+- audits record stable metadata and result codes, not query text or file content;
+- audits are retained for 30 days and can be exported or cleared by the user.
 
-| RPC | 速率 | Burst | 超时 | 最大响应 |
+| RPC | Rate | Burst | Timeout | Maximum response |
 | --- | ---: | ---: | ---: | ---: |
-| `hoi4.source.inspect` | 60 次/分钟 | 10 | 3 秒 | 256 KiB |
-| `hoi4.source.diagnostics` | 10 次/分钟 | 2 | 10 秒 | 512 KiB / 200 项 |
-| `hoi4.catalog.query` | 30 次/分钟 | 5 | 5 秒 | 512 KiB / 100 项 |
+| `hoi4.source.inspect` | 60/min | 10 | 3 s | 256 KiB |
+| `hoi4.source.diagnostics` | 10/min | 2 | 10 s | 512 KiB / 200 items |
+| `hoi4.catalog.query` | 30/min | 5 | 5 s | 512 KiB / 100 items |
 
-## 12. 安装、启用、更新与删除
+## 12. Installation and Lifecycle
 
-### 安装
+### Installation
 
-1. 用户在设置中选择本地 `.xiapack`；
-2. 宿主校验包结构、版本范围、完整性和可选签名；
-3. 通过 staging 原子安装并写入 SQLite 注册表；
-4. 新插件保持“已安装、未启用”；
-5. 设置页展示发布者、许可证、签名状态和逐项权限；
-6. 用户确认后才能启用。
+1. The user selects a local `.xiapack` in Settings.
+2. The host checks structure, host version range, integrity, and optional signature.
+3. The package is installed atomically through staging and recorded in SQLite.
+4. A new extension remains installed but disabled.
+5. Settings shows publisher, license, signature state, and each requested permission.
+6. The user must confirm permissions before enabling it.
 
-### 更新
+### Update
 
-当前更新方式仍是用户选择本地新包。更新必须：
+The current update flow uses another local package selected by the user. An update must have the same extension ID, a strictly newer SemVer, and pass the full installation validation. If permissions are unchanged, enabled state can be preserved. Added, removed, or altered permission globs disable the new version until the user confirms again. A failed update rolls back the old package and registry state.
 
-- 与已安装插件使用相同 ID；
-- 新版本严格高于当前 SemVer；
-- 通过完整安装校验；
-- 原子替换同 ID 的旧版本。
+### Disable and Remove
 
-如果权限声明完全不变，已启用状态可以保留；权限新增、减少或调整 glob 后，新版本会停用并要求重新确认。更新失败时旧包和注册表会回滚。
+Disabling revokes domain leases and removes runtime contributions. Removal first moves the package to a temporary trash location, then deletes the registry row in a transaction. Failure triggers restoration where possible.
 
-### 停用与删除
+## 13. Current Implementation Boundary
 
-停用会撤销领域租约并移除运行时 contributions。删除会先把包移动到临时回收区，再在 SQLite 事务中删除记录；任一步骤失败都会尝试恢复原包。
+Implemented:
 
-## 13. 当前已实现边界
+- local install, enable, disable, update, and remove;
+- manifest, host version, file integrity, and optional Ed25519 verification;
+- one SQLite registry and one active version per extension ID;
+- sandbox UI, independent CSP, and instance-generation checks;
+- object, editor, command, validator, and exporter contributions;
+- authorized reads, AST, localisation, completion, and Source Intelligence;
+- host-owned drafts, top-bar saving, undo/redo, and Agent editor adaptation;
+- single-file and batch preview, confirmation, backup, atomic commit, and rollback;
+- a visual HOI4 Balance of Power reference editor.
 
-### 已实现
+Not currently exposed as public capabilities:
 
-- 本地安装、启用、停用、更新和删除；
-- Manifest、宿主版本、文件完整性与可选 Ed25519 签名验证；
-- SQLite 单一注册表和同 ID 单活跃版本；
-- 沙箱 UI、独立 CSP 和实例代际校验；
-- 对象、编辑器、命令、验证器和导出器 contributions；
-- 权限范围内的文件读取、AST、本地化、补全和 Source Intelligence；
-- 宿主管理的草稿、顶栏保存、撤销重做和 Agent 编辑适配；
-- 单文件与批量预览、确认、备份、原子提交和回滚；
-- BOP 可视化编辑器参考实现。
+- marketplace, remote repositories, or automatic update feeds;
+- platform publisher identity, key revocation, or trust directory;
+- extension dependency resolution;
+- WASM or another background compute runtime;
+- native binaries, DLLs, shell, or arbitrary process execution;
+- extension-owned network access;
+- crash quotas and automatic quarantine;
+- a stable public SDK package or final compatibility guarantee.
 
-### 尚未作为公开能力提供
+Future capabilities will continue to pass through the manifest, permission broker, resource limits, and host commit boundary; they will not be implemented by weakening the sandbox.
 
-- 插件市场、远程仓库和自动更新源；
-- 平台发布者身份认证、密钥撤销和信任目录；
-- 插件依赖解析；
-- WASM 或其他后台计算运行时；
-- 原生二进制、DLL、Shell 和任意进程能力；
-- 插件自己的网络访问；
-- 崩溃配额与自动隔离区；
-- 稳定发布的公共 SDK 包和完整兼容性承诺。
+## 14. Reference Implementation
 
-这些能力不会通过放宽沙箱临时实现。新增接口必须继续经过 Manifest、权限 Broker、资源限制和宿主提交边界。
+The current reference extension is a visual HOI4 Balance of Power editor. It validates the complete path from `common/bop/**/*.txt` discovery and host Clausewitz parsing through multiple BOP/side/range views, effects, modifiers, localisation, source-preserving edits, Agent drafts, fingerprint conflicts, diff, confirmation, backup, and atomic save.
 
-## 14. 参考实现
-
-当前参考插件是 HOI4 BOP（Balance of Power）可视化编辑器。它验证了以下端到端链路：
-
-- `common/bop/**/*.txt` 文件发现与直接打开；
-- 宿主 Clausewitz AST 与候选文本重解析；
-- 多 BOP、side 和 range 可视化；
-- effect、modifier 与本地化查询；
-- 源码保留式字段和块修改；
-- 宿主管理的 AI 文档草稿；
-- 指纹冲突、diff、确认、备份和原子保存。
-
-参考插件不导入夏语核心模块，也不自行实现 Clausewitz 解析器；它只依赖公开 RPC 形状。这是 XIAPACK 的兼容性基线。
+The reference extension imports no XiaYu core modules and does not ship another Clausewitz parser. It depends only on the public RPC shape, which defines the XIAPACK compatibility baseline.
