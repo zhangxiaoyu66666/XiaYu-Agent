@@ -1,0 +1,486 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xiadev.local/schemas/xiapack/manifest.schema.json",
+  "title": "XIADEV Extension Manifest",
+  "type": "object",
+  "required": [
+    "schema",
+    "id",
+    "name",
+    "version",
+    "publisher",
+    "license",
+    "apiVersion",
+    "host",
+    "games",
+    "entrypoints"
+  ],
+  "if": {
+    "anyOf": [
+      {
+        "required": ["permissions"],
+        "properties": {
+          "permissions": {
+            "contains": {
+              "required": ["capability"],
+              "properties": {"capability": {"const": "project.writeBuiltinEditorFields"}}
+            }
+          }
+        }
+      },
+      {
+        "required": ["contributes"],
+        "properties": {
+          "contributes": {
+            "anyOf": [
+              {"required": ["editorFields"]},
+              {
+                "required": ["commands"],
+                "properties": {"commands": {"contains": {"required": ["builtin"]}}}
+              },
+              {
+                "required": ["editors"],
+                "properties": {"editors": {"contains": {"required": ["builtin"]}}}
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "then": {"properties": {"games": {"contains": {"const": "hoi4"}}}},
+  "allOf": [
+    {
+      "if": {
+        "required": ["contributes"],
+        "properties": {
+          "contributes": {
+            "required": ["inlineTools"],
+            "properties": {
+              "inlineTools": {
+                "contains": {"required": ["target"], "properties": {"target": {"const": "widget"}}}
+              }
+            }
+          }
+        }
+      },
+      "then": {"properties": {"entrypoints": {"required": ["ui"]}}}
+    },
+    {
+      "if": {
+        "required": ["contributes"],
+        "properties": {
+          "contributes": {
+            "required": ["inlineTools"],
+            "properties": {
+              "inlineTools": {"contains": {"required": ["form"], "properties": {"form": {"required": ["formatter"]}}}}
+            }
+          }
+        }
+      },
+      "then": {
+        "required": ["backend"],
+        "properties": {"backend": {"properties": {"exports": {"contains": {"const": "renderInlineTool"}}}}}
+      }
+    },
+    {
+      "if": {
+        "required": ["contributes"],
+        "properties": {
+          "contributes": {
+            "anyOf": [
+              {
+                "required": ["objectProviders"],
+                "properties": {"objectProviders": {"contains": {"required": ["indexDirectories"]}}}
+              },
+              {
+                "required": ["validators"],
+                "properties": {
+                  "validators": {
+                    "contains": {
+                      "anyOf": [
+                        {"required": ["scriptBlocks"]},
+                        {"required": ["blockProjection"]},
+                        {
+                          "required": ["scriptFields"],
+                          "properties": {"scriptFields": {"contains": {"$ref": "#/$defs/extendedScriptField"}}}
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "then": {"properties": {"games": {"contains": {"const": "hoi4"}}}}
+    },
+    {"$ref": "#/$defs/stableApiContract"}
+  ],
+  "properties": {
+    "schema": {"const": "xia.extension.package.v1"},
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*){2,}$",
+      "maxLength": 160
+    },
+    "name": {"type": "string", "minLength": 1, "maxLength": 120},
+    "version": {"type": "string"},
+    "publisher": {"type": "string", "minLength": 1, "maxLength": 120},
+    "publisherKey": {"type": "string"},
+    "license": {"type": "string", "minLength": 1, "maxLength": 80},
+    "apiVersion": {"type": "string", "pattern": "^2\\.[0-9]+$", "default": "2.0"},
+    "host": {
+      "type": "object",
+      "required": ["minVersion"],
+      "properties": {"minVersion": {"type": "string"}, "maxVersionExclusive": {"type": "string"}},
+      "additionalProperties": false
+    },
+    "games": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "\\S"}},
+    "modSupport": {"$ref": "../mod-support.schema.json"},
+    "dependsOn": {"$ref": "#/$defs/packageDependencies"},
+    "conflicts": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "required": ["id", "reason"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"$ref": "#/properties/id"},
+          "versions": {"type": "string", "minLength": 1, "maxLength": 120},
+          "reason": {
+            "type": "object",
+            "required": ["zh-CN", "en-US"],
+            "additionalProperties": false,
+            "properties": {
+              "zh-CN": {"type": "string", "maxLength": 320, "pattern": "\\S"},
+              "en-US": {"type": "string", "maxLength": 320, "pattern": "\\S"}
+            }
+          }
+        }
+      }
+    },
+    "backend": {
+      "type": "object",
+      "required": ["module", "exports"],
+      "additionalProperties": false,
+      "properties": {
+        "module": {"type": "string", "pattern": "^backend/.+\\.wasm$"},
+        "exports": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "parse",
+              "explain",
+              "complete",
+              "diagnose",
+              "editorFields",
+              "inlayHints",
+              "evaluateRuntime",
+              "resolveLocalisation",
+              "renderInlineTool",
+              "agentTool"
+            ]
+          }
+        }
+      }
+    },
+    "entrypoints": {
+      "type": "object",
+      "properties": {
+        "ui": {"type": "string", "pattern": "^ui/.+\\.html$"},
+        "worker": {"type": "string", "pattern": "^worker/.+\\.js$"}
+      },
+      "additionalProperties": false
+    },
+    "permissions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["capability"],
+        "properties": {
+          "capability": {
+            "enum": [
+              "project.read",
+              "project.watch",
+              "project.draft.propose",
+              "project.binary.read",
+              "project.binary.draft.propose",
+              "project.persistence.propose",
+              "project.writeBuiltinEditorFields",
+              "project.write-policy.propose",
+              "hoi4.clausewitz.ast.query",
+              "hoi4.localisation.read",
+              "hoi4.localisation.propose",
+              "hoi4.script.completion",
+              "hoi4.source.inspect",
+              "hoi4.source.diagnostics",
+              "hoi4.catalog.query",
+              "hoi4.environment.read",
+              "hoi4.dialect.override",
+              "hoi4.map.overlay",
+              "hoi4.knowledge.read",
+              "hoi4.debug.logs.read",
+              "hoi4.debug.save.read",
+              "chat.read",
+              "chat.prompt",
+              "extensions.query",
+              "ai.image.generate",
+              "storage.kv",
+              "media.image",
+              "media.audio",
+              "host.localFile.import",
+              "host.localFile.export",
+              "workspace.audit.report"
+            ]
+          },
+          "patterns": {"type": "array", "items": {"type": "string"}},
+          "profiles": {"type": "array", "items": {"$ref": "#/$defs/writeProfile"}}
+        },
+        "additionalProperties": false
+      }
+    },
+    "contributes": {
+      "type": "object",
+      "properties": {
+        "objectTypes": {"$ref": "#/$defs/patternContributions"},
+        "providers": {"$ref": "#/$defs/serviceProviders"},
+        "tutorials": {"$ref": "#/$defs/tutorialChapters"},
+        "textSymbols": {"$ref": "#/$defs/textSymbolList"},
+        "auditors": {"$ref": "#/$defs/workspaceAuditors"},
+        "mapModes": {"$ref": "#/$defs/mapModeContributions"},
+        "implementations": {"type": "array", "maxItems": 64, "items": {"$ref": "#/$defs/implementation"}},
+        "writePolicies": {"type": "array", "maxItems": 128, "items": {"$ref": "#/$defs/writePolicy"}},
+        "agentTools": {"$ref": "#/$defs/agentToolList"},
+        "objectProviders": {"type": "array", "items": {"$ref": "#/$defs/objectProviderContribution"}},
+        "hoi4Dialects": {"type": "array", "items": {"$ref": "#/$defs/hoi4DialectContribution"}},
+        "textTemplates": {"$ref": "authoring.schema.json#/$defs/textTemplates"},
+        "imageTemplates": {"type": "array", "maxItems": 32, "items": {"$ref": "#/$defs/imageTemplate"}},
+        "runtimeEvaluators": {"$ref": "#/$defs/runtimeEvaluatorList"},
+        "localisationReferences": {"$ref": "#/$defs/localisationReferenceList"},
+        "localisationConflicts": {"$ref": "#/$defs/localisationConflictList"},
+        "scriptCompletions": {"$ref": "authoring.schema.json#/$defs/scriptCompletions"},
+        "editors": {"type": "array", "items": {"$ref": "#/$defs/editorContribution"}},
+        "commands": {"type": "array", "items": {"$ref": "#/$defs/commandContribution"}},
+        "inlineTools": {"type": "array", "maxItems": 256, "items": {"$ref": "#/$defs/inlineTool"}},
+        "editorFields": {"type": "array", "minItems": 1, "maxItems": 32, "items": {"$ref": "#/$defs/editorField"}},
+        "validators": {"$ref": "authoring.schema.json#/$defs/validators"},
+        "exporters": {"type": "array", "items": {"$ref": "#/$defs/patternContribution"}},
+        "backgroundTasks": {"type": "array", "items": {"$ref": "#/$defs/backgroundTaskContribution"}}
+      }
+    }
+  },
+  "$defs": {
+    "agentToolList": {"$ref": "contributions.schema.json#/$defs/agentToolList"},
+    "agentToolContract": {"$ref": "contributions.schema.json#/$defs/agentToolContract"},
+    "runtimeIdentifier": {"$ref": "runtime-and-services.schema.json#/$defs/runtimeIdentifier"},
+    "runtimeEvaluatorList": {"$ref": "runtime-and-services.schema.json#/$defs/runtimeEvaluatorList"},
+    "localisationReferenceList": {"$ref": "runtime-and-services.schema.json#/$defs/localisationReferenceList"},
+    "localisationConflictList": {"$ref": "runtime-and-services.schema.json#/$defs/localisationConflictList"},
+    "conflictKeyPattern": {"$ref": "runtime-and-services.schema.json#/$defs/conflictKeyPattern"},
+    "stableApiContract": {"$ref": "runtime-and-services.schema.json#/$defs/stableApiContract"},
+    "stablePermission": {"$ref": "runtime-and-services.schema.json#/$defs/stablePermission"},
+    "mapModeContributions": {"$ref": "runtime-and-services.schema.json#/$defs/mapModeContributions"},
+    "packageDependencies": {"$ref": "runtime-and-services.schema.json#/$defs/packageDependencies"},
+    "tutorialChapters": {"$ref": "runtime-and-services.schema.json#/$defs/tutorialChapters"},
+    "textSymbolList": {"$ref": "runtime-and-services.schema.json#/$defs/textSymbolList"},
+    "textSymbolLiteral": {"$ref": "runtime-and-services.schema.json#/$defs/textSymbolLiteral"},
+    "tutorialBody": {"$ref": "runtime-and-services.schema.json#/$defs/tutorialBody"},
+    "serviceProviders": {"$ref": "contributions.schema.json#/$defs/serviceProviders"},
+    "workspaceAuditors": {"$ref": "contributions.schema.json#/$defs/workspaceAuditors"},
+    "ribbonBuiltinGroup": {"enum": ["home", "text", "code", "editor"]},
+    "ribbonGroup": {"$ref": "runtime-and-services.schema.json#/$defs/ribbonGroup"},
+    "commandModal": {"$ref": "runtime-and-services.schema.json#/$defs/commandModal"},
+    "inlineTool": {"$ref": "opening.schema.json#/$defs/inlineTool"},
+    "inlineMention": {"$ref": "inline-tools.schema.json#/$defs/inlineMention"},
+    "inlineLocalisationMention": {"$ref": "inline-tools.schema.json#/$defs/inlineLocalisationMention"},
+    "inlineField": {"$ref": "inline-tools.schema.json#/$defs/inlineField"},
+    "inlineFieldText": {"$ref": "inline-tools.schema.json#/$defs/inlineFieldText"},
+    "inlinePicker": {"$ref": "inline-tools.schema.json#/$defs/inlinePicker"},
+    "inlineTemplate": {"$ref": "inline-tools.schema.json#/$defs/inlineTemplate"},
+    "inlineSelectors": {"$ref": "opening.schema.json#/$defs/inlineSelectors"},
+    "openingName": {"$ref": "opening.schema.json#/$defs/openingName"},
+    "openingGuiFile": {"$ref": "opening.schema.json#/$defs/openingGuiFile"},
+    "openingScriptFile": {"$ref": "opening.schema.json#/$defs/openingScriptFile"},
+    "openingIdentifier": {"$ref": "opening.schema.json#/$defs/openingIdentifier"},
+    "openingBuiltin": {"$ref": "opening.schema.json#/$defs/openingBuiltin"},
+    "openingCanvas": {"$ref": "opening.schema.json#/$defs/openingCanvas"},
+    "openingRoutes": {"$ref": "opening.schema.json#/$defs/openingRoutes"},
+    "openingGuiLayer": {"$ref": "opening.schema.json#/$defs/openingGuiLayer"},
+    "openingGui": {"$ref": "opening.schema.json#/$defs/openingGui"},
+    "openingScene": {"$ref": "opening.schema.json#/$defs/openingScene"},
+    "implementation": {"$ref": "opening.schema.json#/$defs/implementation"},
+    "editorSectionSlot": {
+      "description": "Host editor sections that accept augmentation and standalone launch links.",
+      "oneOf": [
+        {
+          "const": "hoi4.country-history.support-rates",
+          "title": "countryHistorySupportRates",
+          "x-objectKind": "country-history"
+        },
+        {
+          "const": "hoi4.country-history.economy",
+          "title": "countryHistoryEconomy",
+          "x-objectKind": "country-history"
+        },
+        {
+          "const": "hoi4.country-history.military",
+          "title": "countryHistoryMilitary",
+          "x-objectKind": "country-history"
+        },
+        {
+          "const": "hoi4.country-history.diplomacy",
+          "title": "countryHistoryDiplomacy",
+          "x-objectKind": "country-history"
+        },
+        {
+          "const": "hoi4.country-history.mechanisms",
+          "title": "countryHistoryMechanisms",
+          "x-objectKind": "country-history"
+        },
+        {"const": "hoi4.bookmark.opening", "title": "bookmarkOpening", "x-objectKind": "bookmark"},
+        {"const": "hoi4.state.economy", "title": "stateEconomy", "x-objectKind": "state"},
+        {"const": "hoi4.state.buildings", "title": "stateBuildings", "x-objectKind": "state"},
+        {"const": "hoi4.focus.mechanisms", "title": "focusMechanisms", "x-objectKind": "focus"},
+        {"const": "hoi4.event.mechanisms", "title": "eventMechanisms", "x-objectKind": "event"},
+        {
+          "const": "hoi4.character.mechanisms",
+          "title": "characterMechanisms",
+          "x-objectKind": "character"
+        },
+        {
+          "const": "hoi4.workspace.mechanisms",
+          "title": "workspaceMechanisms",
+          "x-launchOnly": true
+        }
+      ]
+    },
+    "builtinObjectKind": {
+      "enum": [
+        "bookmark",
+        "focus",
+        "state",
+        "province",
+        "country-history",
+        "event",
+        "decision",
+        "idea",
+        "character",
+        "technology",
+        "unit",
+        "gui",
+        "trait",
+        "ideology",
+        "dynamic-modifier",
+        "mio",
+        "unit-naming",
+        "gfx"
+      ]
+    },
+    "fieldObjectKind": {
+      "anyOf": [
+        {"$ref": "#/$defs/builtinObjectKind"},
+        {"type": "string", "maxLength": 160, "pattern": "^[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+)+$"}
+      ]
+    },
+    "builtinLabels": {
+      "type": "object",
+      "required": ["en-US", "zh-CN"],
+      "additionalProperties": false,
+      "properties": {"en-US": {"$ref": "#/$defs/builtinLabel"}, "zh-CN": {"$ref": "#/$defs/builtinLabel"}}
+    },
+    "builtinLabel": {
+      "type": "string",
+      "maxLength": 120,
+      "pattern": "\\S",
+      "not": {"pattern": "[\\u0000-\\u001F\\u007F-\\u009F]"}
+    },
+    "builtinPatterns": {"type": "array", "minItems": 1, "maxItems": 128, "items": {"type": "string", "minLength": 1}},
+    "commandContribution": {
+      "$ref": "#/$defs/contribution",
+      "anyOf": [{"required": ["title"]}, {"required": ["titleKey"]}],
+      "properties": {
+        "ui": {"$ref": "#/$defs/commandModal"},
+        "placements": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": {"enum": ["toolsMenu", "projectTreeContext", "chatToolbar", "chatMessageAction"]}
+        }
+      },
+      "allOf": [
+        {
+          "if": {"required": ["placements"]},
+          "then": {
+            "required": ["labels"],
+            "properties": {"labels": {"$ref": "#/$defs/builtinLabels"}},
+            "not": {
+              "anyOf": [{"required": ["builtin"]}, {"required": ["editor"]}, {"required": ["editorId"]}]
+            }
+          }
+        }
+      ],
+      "if": {"required": ["builtin"]},
+      "then": {
+        "required": ["labels"],
+        "not": {"anyOf": [{"required": ["editorId"]}, {"required": ["editor"]}]},
+        "properties": {
+          "labels": {"$ref": "#/$defs/builtinLabels"},
+          "builtin": {
+            "type": "object",
+            "required": ["objectKind", "placements", "filePatterns"],
+            "additionalProperties": false,
+            "properties": {
+              "objectKind": {"$ref": "#/$defs/builtinObjectKind"},
+              "placements": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 2,
+                "uniqueItems": true,
+                "items": {"enum": ["topbar", "contextMenu"]}
+              },
+              "filePatterns": {"$ref": "#/$defs/builtinPatterns"}
+            }
+          }
+        }
+      }
+    },
+    "editorContribution": {"$ref": "authoring.schema.json#/$defs/editorContribution"},
+    "editorField": {"$ref": "editor-fields.schema.json#/$defs/editorField"},
+    "editorFieldToken": {"$ref": "editor-fields.schema.json#/$defs/editorFieldToken"},
+    "editorFieldCellType": {"$ref": "editor-fields.schema.json#/$defs/editorFieldCellType"},
+    "editorFieldEntityKind": {"$ref": "editor-fields.schema.json#/$defs/editorFieldEntityKind"},
+    "editorFieldColorFormat": {"$ref": "editor-fields.schema.json#/$defs/editorFieldColorFormat"},
+    "editorFieldScriptKind": {"$ref": "editor-fields.schema.json#/$defs/editorFieldScriptKind"},
+    "editorFieldColumn": {"$ref": "editor-fields.schema.json#/$defs/editorFieldColumn"},
+    "editorFieldWidget": {"$ref": "editor-fields.schema.json#/$defs/editorFieldWidget"},
+    "imageTemplateDimensions": {"$ref": "image-templates.schema.json#/$defs/imageTemplateDimensions"},
+    "imageTemplateAsset": {"$ref": "image-templates.schema.json#/$defs/imageTemplateAsset"},
+    "imageTemplateStrength": {"$ref": "image-templates.schema.json#/$defs/imageTemplateStrength"},
+    "imageTemplateFrame": {"$ref": "image-templates.schema.json#/$defs/imageTemplateFrame"},
+    "imageAnimation": {"$ref": "image-templates.schema.json#/$defs/imageAnimation"},
+    "imageTemplateOutput": {"$ref": "image-templates.schema.json#/$defs/imageTemplateOutput"},
+    "imageTemplate": {"$ref": "image-templates.schema.json#/$defs/imageTemplate"},
+    "editorFieldBinding": {"$ref": "script-fields.schema.json#/$defs/editorFieldBinding"},
+    "scriptFieldRules": {"$ref": "script-fields.schema.json#/$defs/scriptFieldRules"},
+    "extendedScriptField": {"$ref": "script-fields.schema.json#/$defs/extendedScriptField"},
+    "scriptFieldEditor": {"$ref": "script-fields.schema.json#/$defs/scriptFieldEditor"},
+    "scriptBlockMemberPath": {"$ref": "script-fields.schema.json#/$defs/scriptBlockMemberPath"},
+    "scriptBlockRules": {"$ref": "script-fields.schema.json#/$defs/scriptBlockRules"},
+    "writeProfile": {"$ref": "contributions.schema.json#/$defs/writeProfile"},
+    "writePolicy": {"$ref": "contributions.schema.json#/$defs/writePolicy"},
+    "contribution": {"$ref": "contributions.schema.json#/$defs/contribution"},
+    "patternContribution": {"$ref": "contributions.schema.json#/$defs/patternContribution"},
+    "patternContributions": {"$ref": "contributions.schema.json#/$defs/patternContributions"},
+    "hoi4DialectContribution": {"$ref": "contributions.schema.json#/$defs/hoi4DialectContribution"},
+    "objectProviderContribution": {"$ref": "contributions.schema.json#/$defs/objectProviderContribution"},
+    "backgroundTaskContribution": {"$ref": "contributions.schema.json#/$defs/backgroundTaskContribution"}
+  },
+  "additionalProperties": true
+}

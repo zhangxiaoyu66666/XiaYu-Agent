@@ -1,0 +1,52 @@
+{
+  "schema": "xia.extension.package.v1",
+  "id": "dev.example.hoi4-script-completions",
+  "name": "HOI4 Script Completion Examples",
+  "version": "1.0.2",
+  "publisher": "example",
+  "license": "MIT",
+  "apiVersion": "2.0",
+  "host": {
+    "minVersion": "0.2.0",
+    "maxVersionExclusive": "3.0.0"
+  },
+  "games": ["hoi4"],
+  "entrypoints": {},
+  "contributes": {
+    "tutorials": [
+      {
+        "id": "dev.example.hoi4-script-completions.guide",
+        "labels": {
+          "zh-CN": "插入日期范围",
+          "en-US": "Insert a date range"
+        },
+        "markdown": {
+          "zh-CN": "在触发条件中搜索“日期范围”，插入后替换起止日期。两个比较均不包含边界当天。",
+          "en-US": "Search for date_range in a trigger and replace both dates after insertion. The comparisons exclude the start and end dates."
+        }
+      }
+    ],
+    "scriptCompletions": [
+      {
+        "id": "dev.example.hoi4-script-completions.date-range",
+        "kind": "trigger",
+        "insertText": "AND = {\n    date > 1937.1.1\n    date < 1939.1.1\n}",
+        "cursorOffset": 19,
+        "aliases": {
+          "l_english": ["date_range", "between_dates"],
+          "l_simp_chinese": ["日期范围", "在两个日期之间"]
+        }
+      },
+      {
+        "id": "dev.example.hoi4-script-completions.extra-research-slot",
+        "kind": "effect",
+        "insertText": "add_research_slot = 1",
+        "cursorOffset": 20,
+        "aliases": {
+          "l_english": ["extra_research_slot", "grant_research_slot"],
+          "l_simp_chinese": ["额外科研槽", "增加研究槽"]
+        }
+      }
+    ]
+  }
+}

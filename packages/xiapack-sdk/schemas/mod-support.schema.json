@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xiadev.local/schemas/mod-support.schema.json",
+  "title": "Skill and extension Mod support declaration",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "vanilla": { "type": "boolean" },
+    "mods": {
+      "type": "array",
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "modId": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,159}$" },
+          "name": { "type": "string", "minLength": 1, "maxLength": 160, "pattern": "\\S" },
+          "workshopId": { "type": "string", "pattern": "^[1-9][0-9]{0,19}$" },
+          "version": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "\\S" }
+        },
+        "anyOf": [{ "required": ["modId"] }, { "required": ["workshopId"] }, { "required": ["name"] }]
+      }
+    }
+  },
+  "anyOf": [
+    { "required": ["vanilla"], "properties": { "vanilla": { "const": true } } },
+    { "required": ["mods"], "properties": { "mods": { "minItems": 1 } } }
+  ]
+}

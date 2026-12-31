@@ -1,0 +1,2 @@
+// Generated from manifest.schema.json by check:xiapack-contract -- --write-slot-types.
+export type XiapackEditorSectionSlot = 'hoi4.country-history.support-rates' | 'hoi4.country-history.economy' | 'hoi4.country-history.military' | 'hoi4.country-history.diplomacy' | 'hoi4.country-history.mechanisms' | 'hoi4.bookmark.opening' | 'hoi4.state.economy' | 'hoi4.state.buildings' | 'hoi4.focus.mechanisms' | 'hoi4.event.mechanisms' | 'hoi4.character.mechanisms' | 'hoi4.workspace.mechanisms'

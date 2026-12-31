@@ -1,0 +1,44 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="extension.css">
+</head>
+<body>
+  <main id="md-panel" class="panel">
+    <p id="md-status" role="status" aria-live="polite"></p>
+    <fluent-button id="md-reload" type="button" appearance="outline" hidden data-message="retry"></fluent-button>
+    <div id="md-editor" hidden>
+      <div class="fields">
+        <label for="md-date"><span id="md-date-label" data-message="historyDate"></span><fluent-dropdown id="md-date" aria-labelledby="md-date-label"><fluent-listbox></fluent-listbox></fluent-dropdown></label>
+        <label for="md-party"><span id="md-party-label" data-message="party"></span><fluent-dropdown id="md-party" aria-labelledby="md-party-label"><fluent-listbox></fluent-listbox></fluent-dropdown></label>
+      </div>
+      <section aria-labelledby="md-support-title">
+        <h2 id="md-support-title" data-message="supportTitle"></h2>
+        <p id="md-current-support"></p>
+        <p id="md-support-hint" data-message="normalization"></p>
+        <div id="md-support-form">
+          <div class="fields">
+            <label for="md-support"><span id="md-support-label" data-message="support"></span><fluent-text-input id="md-support" type="text" inputmode="decimal" maxlength="5" aria-labelledby="md-support-label" aria-describedby="md-support-hint md-transfer"></fluent-text-input></label>
+            <label for="md-donor"><span id="md-donor-label" data-message="donor"></span><fluent-dropdown id="md-donor" aria-labelledby="md-donor-label"><fluent-listbox></fluent-listbox></fluent-dropdown></label>
+          </div>
+          <p id="md-transfer"></p>
+          <fluent-button type="button" appearance="primary" id="md-review-support" disabled data-message="reviewSupport"></fluent-button>
+        </div>
+      </section>
+      <section aria-labelledby="md-name-title">
+        <h2 id="md-name-title" data-message="nameTitle"></h2>
+        <p><span id="md-locale-label" data-message="locale"></span> · <output id="md-locale" aria-labelledby="md-locale-label" aria-describedby="md-locale-hint"></output></p>
+        <p id="md-locale-hint" data-message="localeHint"></p>
+        <p id="md-name-hint"></p>
+        <div id="md-name-form">
+          <label for="md-party-name"><span id="md-party-name-label" data-message="name"></span><fluent-text-input id="md-party-name" type="text" maxlength="120" aria-labelledby="md-party-name-label" aria-describedby="md-name-hint"></fluent-text-input></label>
+          <fluent-button type="button" appearance="primary" id="md-review-name" disabled data-message="reviewName"></fluent-button>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script src="extension.js"></script>
+</body>
+</html>

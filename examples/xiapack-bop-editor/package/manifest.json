@@ -1,0 +1,158 @@
+{
+  "schema": "xia.extension.package.v1",
+  "id": "dev.example.hoi4-bop-editor",
+  "name": "HOI4 BOP Editor",
+  "description": "A sandboxed visual Balance of Power editor built only on the public XIADEV plugin API.",
+  "version": "2.0.7",
+  "publisher": "example",
+  "license": "MIT",
+  "apiVersion": "2.0",
+  "host": {
+    "minVersion": "0.2.2",
+    "maxVersionExclusive": "3.0.0"
+  },
+  "games": ["hoi4"],
+  "entrypoints": {
+    "ui": "ui/index.html"
+  },
+  "activationEvents": [
+    "onGame:hoi4",
+    "onFilePattern:common/bop/**/*.txt"
+  ],
+  "permissions": [
+    {
+      "capability": "project.read",
+      "patterns": ["common/bop/**/*.txt", "common/decisions/**/*.txt", "interface/powerbalanceview.gui"]
+    },
+    {
+      "capability": "project.persistence.propose",
+      "patterns": ["common/bop/**/*.txt", "common/decisions/**/*.txt"],
+      "profiles": ["hoi4.effective-text.v1"]
+    },
+    {
+      "capability": "hoi4.clausewitz.ast.query"
+    },
+    { "capability": "hoi4.catalog.query" },
+    { "capability": "project.writeBuiltinEditorFields", "patterns": ["common/bop/**/*.txt"] },
+    {
+      "capability": "hoi4.localisation.read"
+    },
+    {
+      "capability": "hoi4.localisation.propose",
+      "patterns": ["localisation/**/*.yml", "localisation/**/*.yaml"]
+    },
+    {
+      "capability": "hoi4.script.completion"
+    },
+    {
+      "capability": "hoi4.source.inspect"
+    },
+    {
+      "capability": "hoi4.source.diagnostics"
+    }
+  ],
+  "contributes": {
+    "tutorials": [
+      {
+        "id": "dev.example.hoi4-bop-editor.guide",
+        "labels": {
+          "zh-CN": "编辑权力平衡",
+          "en-US": "Edit a balance of power"
+        },
+        "markdown": {
+          "zh-CN": "打开 common/bop 下的脚本，选择对象和区间。核对初始值及区间效果。创建关联决议后，在草稿审查中一起核对决议、译文和关联修改。",
+          "en-US": "Open a script in common/bop. Choose a balance and a range, then check initial values and effects. Review linked decisions, localisation and source edits together before saving."
+        }
+      }
+    ],
+    "objectTypes": [
+      {
+        "id": "hoi4.bop",
+        "label": "Balance of Power",
+        "filePatterns": ["common/bop/**/*.txt"]
+      }
+    ],
+    "objectProviders": [
+      {
+        "id": "dev.example.hoi4-bop-editor.provider",
+        "objectType": "hoi4.bop",
+        "source": "hoi4-ast-jsonpath",
+        "filePatterns": ["common/bop/**/*.txt"],
+        "indexDirectories": ["common/bop"],
+        "extractor": {
+          "nodes": "$[?@.value.Object[?@.key == 'left_side' || @.key == 'right_side' || @.key == 'initial_value' || @.key == 'side' || @.key == 'range']]",
+          "id": "$.key",
+          "title": "$.key",
+          "snippet": "$.key"
+        }
+      }
+    ],
+    "validators": [ {
+        "id": "dev.example.hoi4-bop-editor.balance-fields", "title": "Balance of power fields",
+        "filePatterns": ["common/bop/**/*.txt"], "blockProjection": true,
+        "scriptFields": [
+          {"path":["*","initial_value"],"valueType":"number","valueSchema":{"minimum":-1,"maximum":1},"editor":{"id":"dev.example.hoi4-bop-editor.form.initial_value","objectKind":"hoi4.bop","objectPathLength":1,"labels":{"en-US":"Initial balance","zh-CN":"初始平衡值"}}},
+          {"path":["*","left_side"],"valueType":"string","editor":{"id":"dev.example.hoi4-bop-editor.form.left_side","objectKind":"hoi4.bop","objectPathLength":1,"labels":{"en-US":"Left side","zh-CN":"左侧"}}},
+          {"path":["*","right_side"],"valueType":"string","editor":{"id":"dev.example.hoi4-bop-editor.form.right_side","objectKind":"hoi4.bop","objectPathLength":1,"labels":{"en-US":"Right side","zh-CN":"右侧"}}},
+          {"path":["*","decision_category"],"valueType":"string"},
+          {"path":["*","side","id"],"valueType":"string"},
+          {"path":["*","side","icon"],"valueType":"string"},
+          {"path":["*","side","on_activate"],"valueType":"block"},
+          {"path":["*","side","on_deactivate"],"valueType":"block"},
+          {"path":["*","range","id"],"valueType":"string"},
+          {"path":["*","range","min"],"valueType":"number","valueSchema":{"minimum":-1,"maximum":1}},
+          {"path":["*","range","max"],"valueType":"number","valueSchema":{"minimum":-1,"maximum":1}},
+          {"path":["*","range","modifier"],"valueType":"block"},
+          {"path":["*","range","on_activate"],"valueType":"block"},
+          {"path":["*","range","on_activate","set_power_balance_gfx"],"valueType":"block"},
+          {"path":["*","range","on_activate","set_power_balance_gfx","gfx"],"valueType":"string"},
+          {"path":["*","range","on_deactivate"],"valueType":"block"},
+          {"path":["*","range","on_deactivate","set_power_balance_gfx"],"valueType":"block"},
+          {"path":["*","range","on_deactivate","set_power_balance_gfx","gfx"],"valueType":"string"},
+          {"path":["*","side","range","id"],"valueType":"string"},
+          {"path":["*","side","range","min"],"valueType":"number","valueSchema":{"minimum":-1,"maximum":1}},
+          {"path":["*","side","range","max"],"valueType":"number","valueSchema":{"minimum":-1,"maximum":1}},
+          {"path":["*","side","range","modifier"],"valueType":"block"},
+          {"path":["*","side","range","on_activate"],"valueType":"block"},
+          {"path":["*","side","range","on_activate","set_power_balance_gfx"],"valueType":"block"},
+          {"path":["*","side","range","on_activate","set_power_balance_gfx","gfx"],"valueType":"string"},
+          {"path":["*","side","range","on_deactivate"],"valueType":"block"},
+          {"path":["*","side","range","on_deactivate","set_power_balance_gfx"],"valueType":"block"},
+          {"path":["*","side","range","on_deactivate","set_power_balance_gfx","gfx"],"valueType":"string"}
+        ]
+    } ],
+    "editors": [
+      {
+        "id": "hoi4.bop.editor",
+        "label": "BOP Editor",
+        "objectType": "hoi4.bop",
+        "filePatterns": ["common/bop/**/*.txt"],
+        "fileOpenMode": "replace",
+        "priority": 100,
+        "persistence": {
+          "profile": "hoi4.effective-text.v1"
+        },
+        "agent": {
+          "profile": "script",
+          "contentMode": "text",
+          "operationTypes": ["editor.document.update"]
+        },
+        "ui": "ui/index.html"
+      }
+    ],
+    "commands": [
+      {
+        "id": "dev.example.hoi4-bop-editor.open",
+        "title": "Open BOP Editor",
+        "editor": "hoi4.bop.editor"
+      }
+    ],
+    "exporters": [
+      {
+        "id": "dev.example.hoi4-bop-editor.source",
+        "title": "Export BOP source",
+        "filePatterns": ["common/bop/**/*.txt"]
+      }
+    ]
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "schema": "xia.extension.package.v1",
+  "id": "dev.example.tno-state-gdp-rules",
+  "name": "TNO 州历史 GDP 分类",
+  "version": "1.1.3",
+  "publisher": "Xia Agent Examples",
+  "license": "MIT",
+  "apiVersion": "2.0",
+  "host": {
+    "minVersion": "0.2.2",
+    "maxVersionExclusive": "3.0.0"
+  },
+  "games": [
+    "hoi4"
+  ],
+  "modSupport": {
+    "vanilla": false,
+    "mods": [
+      {
+        "workshopId": "2438003901",
+        "version": "1.10.0b"
+      },
+      {
+        "workshopId": "2438003901",
+        "version": "1.10.0c"
+      }
+    ]
+  },
+  "entrypoints": { "ui": "ui/index.html" },
+  "permissions": [
+    { "capability": "project.read", "patterns": ["history/states/**/*.txt"] },
+    { "capability": "project.writeBuiltinEditorFields", "patterns": ["history/states/**/*.txt"] },
+    {
+      "capability": "hoi4.clausewitz.ast.query"
+    }
+  ],
+  "contributes": {
+    "tutorials": [
+      {
+        "id": "dev.example.tno-state-gdp-rules.guide",
+        "labels": {
+          "zh-CN": "设置州 GDP 分类",
+          "en-US": "Set a state GDP category"
+        },
+        "markdown": {
+          "zh-CN": "在 TNO 工程选中州，在州属性里调整 GDP 分类。检查对应的州历史标记，再回到地区经济图层核对着色。",
+          "en-US": "Select a state in a TNO project and edit the GDP category in state properties. Review the state history flag, then check the regional economy map."
+        }
+      }
+    ],
+    "commands": [{
+      "id": "dev.example.tno-state-gdp-rules.inspect-state",
+      "title": "Inspect state",
+      "labels": { "en-US": "Inspect state", "zh-CN": "检查州概况" },
+      "builtin": { "objectKind": "state", "placements": ["topbar", "contextMenu"], "filePatterns": ["history/states/**/*.txt"] }
+    }],
+    "editors": [{
+      "id": "dev.example.tno-state-gdp-rules.state-summary",
+      "label": "State summary",
+      "labels": { "en-US": "State summary", "zh-CN": "州概况" },
+      "fileOpenMode": "augment",
+      "filePatterns": ["history/states/**/*.txt"],
+      "builtin": { "objectKind": "state", "placement": "inspector" }
+    }],
+    "editorFields": [{
+      "id": "dev.example.tno-state-gdp-rules.gdp-category",
+      "objectKind": "state",
+      "blockPath": ["history"],
+      "binding": { "kind": "prefixedFlagEnum", "setKey": "set_state_flag", "clearKey": "clr_state_flag",
+        "prefix": "GDP_category_", "blockValueKey": "flag", "inspectNested": true,
+        "enum": ["GDP_category_city", "GDP_category_large_city", "GDP_category_large_town", "GDP_category_megalopolis",
+          "GDP_category_metropolis", "GDP_category_pastoral", "GDP_category_rural", "GDP_category_town"] },
+      "validatorId": "dev.example.tno-state-gdp-rules.categories",
+      "ruleIndex": 0,
+      "labels": { "en-US": "GDP category", "zh-CN": "GDP 分类" },
+      "filePatterns": ["history/states/**/*.txt"]
+    }],
+    "validators": [
+      {
+        "id": "dev.example.tno-state-gdp-rules.categories",
+        "title": "TNO GDP 分类",
+        "issueCode": "tno-state-gdp-category",
+        "filePatterns": [
+          "history/states/**/*.txt"
+        ],
+        "scriptFields": [
+          {
+            "path": [
+              "state",
+              "history",
+              "set_state_flag"
+            ],
+            "valuePrefix": "GDP_category_",
+            "valueSchema": {
+              "type": "string",
+              "enum": [
+                "GDP_category_city",
+                "GDP_category_large_city",
+                "GDP_category_large_town",
+                "GDP_category_megalopolis",
+                "GDP_category_metropolis",
+                "GDP_category_pastoral",
+                "GDP_category_rural",
+                "GDP_category_town"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

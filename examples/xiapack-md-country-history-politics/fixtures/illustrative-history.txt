@@ -1,0 +1,18 @@
+# Synthetic example with fictional tags in comments and adjacent history.
+2000.1.1 = {
+	start_politics_input = yes
+	set_popularities = { democratic = 70 communism = 30 }
+	set_variable = { party_pop_array^1 = 0.270 } # Western party one
+	# set_variable = { party_pop_array^2 = 0.900 }
+	set_variable = { party_pop_array^2 = 0.320 } # Western party two
+	set_variable = { party_pop_array^3 = 0.110 }
+	set_variable = { party_pop_array^4 = 0.300 }
+	custom_effect = { message = "a # and a } are text" details = rgb { 12 24 48 } }
+	startup_politics = yes
+}
+2017.1.1 = {
+	start_politics_input = yes
+	set_variable = { party_pop_array^1 = 0.230 }
+	set_variable = { party_pop_array^2 = 0.770 }
+	startup_politics = yes
+}

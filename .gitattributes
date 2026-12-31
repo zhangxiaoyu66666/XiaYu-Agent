@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.png binary
+*.psd binary
+*.webm binary
+*.wav binary

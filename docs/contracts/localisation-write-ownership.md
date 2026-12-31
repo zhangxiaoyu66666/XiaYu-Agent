@@ -1,0 +1,46 @@
+# Localisation write ownership
+
+The host owns destination policy. Editors supply keys, values and source identity; they must not implement their own existing-key routing or treat a creation default as relocation authority.
+
+## Contract
+
+| Key source / operation | Default destination |
+| --- | --- |
+| Existing key in the current Mod, same output language | Its owning current-Mod file, preserving its exact filename |
+| Existing key in a parent Mod, game or DLC, same language | Current Mod `localisation/<language>/replace/99_<original filename>`; only edited keys |
+| Configured output language differs | A file in the output language; an existing key in that language still keeps its owner |
+| Missing key | The editor's creation target, subject to host policy |
+| Activated, permitted plugin write policy | The destination selected by the existing plugin policy registry |
+
+`new` and `existing` describe creation preferences. Neither overrides the ownership of an already defined key. Explicit document relocation is a separate operation.
+
+## Shared boundaries
+
+- `resource_write::resolve_target` is the path policy used by whole-document saves and key transactions. Plugin matching, permissions and rule epochs remain in the existing extension registry.
+- `route_localisation_entries_with_sources` resolves effective keys, incorporates transaction document projections, invokes that policy and groups destinations. It does not copy inherited source text into an override.
+- `plan_localisation_entries_by_origin` applies grouped changes with the shared localisation parser, line editor and text codec. Injection, map, TAG, translation and ideology paths use the shared routing boundary.
+- The project catalogue returns `writeTargetFile` and `writeContextLocale` alongside unchanged read-source identity. UI controls and drafts consume that projection; frontend code does not interpret plugin declarations.
+- Authoring callers use `plan_localisation_write` with an explicit target request. Its `writePlan` returns per-key `file/locale/writeContextLocale/exists/owned/source`, a `defaultTarget`, the host write context and a source revision. A key has `owned: true` only when its own source exists. Borrowing a file from another key sets `relatedKey` and leaves `source` empty, even when the two keys share a destination. `preferredKeys` and domain-declared `relatedKeys` are identities, never frontend source/path decisions.
+- Creation requests retain only user choices and naming proposals. The backend chooses their source using the exact output-language query first, and applies the existing resource policy. Frontend code must not rank cached files into a write destination, translate an inherited path, create `99_*` paths or probe parent/game files to infer write ownership.
+- Explicit moves use `moveKeys` and an explicit target in the same authoring request. Ordinary `new`/`existing` defaults still cannot relocate an owned key. The plan locks keys present on disk or in the saved document baseline. The transaction removes only approved unsaved keys from their previous working documents.
+- The authoring source revision includes canonical working documents. Scoped and ordinary key routing both use the captured `DocumentSources`; ordinary routing must not replace that snapshot with an empty one.
+- Creation preferences and per-key routing share `resolve_localisation_write_sources`. A persisted current-Mod key outranks a pending copy in another file, including a pending `replace` override. Between persisted owners the override wins. Changes within the winning document supply its current text; inherited working copies retain their source identity. An unrelated current draft containing the same key cannot divert the owner or the creation recommendation. A host-selected creation source keeps its source layer until policy evaluation, so a language/path policy is not applied twice to its already resolved output.
+- Retained controls refresh their plan when rebound. Identical in-flight panel requests are shared; project/language changes and older responses invalidate the previous request. A mixed-owner panel preserves every per-key destination rather than presenting one file as the owner of the whole object.
+- Drafts retain host destinations by key. The shared display index overlays those destinations with draft text, including when the original display cache had no write projection. Read-source maps use `localisationReadSourcesByLocale` and cannot supply write targets.
+- Document recovery retains `localisationWriteContext`, `localisationWriteLocale` and `localisationWriteKind`. Raw document edits follow configured authoring context; explicit key translations preserve their selected output locale. Preview/save refresh the host context and reject a review made under a different context.
+- Domain detail responses use `resource_write::localisation_sources::for_keys` over their pinned layers and working documents. Technology, radio and TAG return the same `LocalisationValue` records as the catalogue. Bookmark presentation retains those records from its shared catalogue read and projects them through the same `project_localisation_targets_with_sources` boundary. Read-source filenames are never write destinations merely because a domain calls them `localisationSources`.
+- Each record retains `key`, raw `value`, `path`, `line`, `sourceLayer`, `sourceRoot`, `writeTargetFile` and `writeContextLocale`. Display expansion may produce a separate string map; it must not replace provenance with `{key,value,path}`. A YML draft overlay updates its displayed value and current-Mod source identity while retaining the host projection for the original file or resolved destination.
+- A fixed-language policy can produce a different file language from its input write context. Shared forms retain both the exact host destination and `localisationWriteContextLocale`, including native form submission when visible Fluent controls are disabled. Draft source lookup uses that context; the YML document still uses the destination's actual language. Plan and draft operations use `writeContextLocale` before the destination locale. An `exactDocument` edit keeps the selected YML language.
+- Source-scoped reads and a different output language resolve authoring ownership against the complete effective layer set and the same working-document snapshot, before request revision validation. They must not re-query disk without that snapshot.
+- Write ownership uses the exact output-language query, including physical sources and working copies. `DisplayRead` language fallback cannot hide an existing output-language owner. The shared exact reader applies the same file precedence with and without working documents.
+- Refresh replaces provenance for all queried keys, including missing keys and unchanged display text. Creation defaults are only for genuinely missing keys; they are not evidence of existing-key ownership.
+- Frontend callers stage key edits through `createLocalisationDraftApi().stageEntries(...)`. The shared API refreshes source evidence before staging. `writeOptions.onTargetResolved` supplies the actual draft path for navigation or retarget bookkeeping.
+- The host authoring plan contains both source evidence and destinations. Object staging builds its index once per plan, without a separate source query or a full catalogue copy per field. Catalogue chunks retain their existing bounded scheduling and revision guards.
+- AI mutation batches prepare their synchronous reducer's queued localisation writes through that same plan. Native publication uses the shared draft API before the next action resolves ownership, so newly staged keys keep their first destination within the batch. Project switching rejects the batch before another publication.
+- Save ownership lives in the existing canonical document association graph, independently of the bounded undo history. Accepted supporting edits register their exact owner address, including physical source identity. An object file's current-save target includes its associated dirty YML; it does not traverse a shared YML into other owners' source files. Canonical member writes suppress duplicate localisation-editor save parts.
+- Structured AI actions pass their actual object owner to the shared draft API. Standalone key actions associate only exact business keys declared by the existing open-object schema visitor with already-open source documents; they never infer an owner from an ID prefix, a selected tab or a filename. Source and target paths retain their host identity.
+- A new editor can call `stageEntries` with its keys without adding its type to an ownership registry. Object schemas only extract business fields or suggest names for genuinely missing keys.
+
+## Verification boundaries
+
+Regression coverage includes current / inherited ownership, caller `new` defaults, split key ownership, configured languages, plugin destinations, unknown editor kinds, navigation, unsaved baselines, comments, duplicate unrelated keys, BOM and line endings. Native desktop replay is a separate acceptance layer; a build or unit test does not establish that the running app has loaded these changes.

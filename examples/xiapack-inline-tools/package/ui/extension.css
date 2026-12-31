@@ -1,0 +1,15 @@
+main {
+  display: grid;
+  gap: var(--spacingVerticalL);
+  padding: var(--spacingHorizontalL);
+  color: var(--colorNeutralForeground1);
+  font-family: var(--fontFamilyBase);
+}
+
+output {
+  overflow-wrap: anywhere;
+}
+
+#error {
+  color: var(--colorPaletteRedForeground1);
+}

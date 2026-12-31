@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xiadev.local/schemas/xiapack/image-templates.schema.json",
+  "$defs": {
+    "imageTemplateDimensions": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {"type": "integer", "minimum": 1, "maximum": 16384}
+    },
+    "imageTemplateAsset": {"type": "string", "maxLength": 240, "pattern": "^assets/.+\\.png$"},
+    "imageTemplateStrength": {"type": "number", "minimum": 0, "maximum": 1},
+    "imageTemplateFrame": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "background": {"$ref": "manifest.schema.json#/$defs/imageTemplateAsset"},
+        "mask": {"$ref": "manifest.schema.json#/$defs/imageTemplateAsset"},
+        "overlay": {"$ref": "manifest.schema.json#/$defs/imageTemplateAsset"},
+        "photoRect": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": false,
+          "prefixItems": [
+            {"type": "integer", "minimum": 0, "maximum": 16384},
+            {"type": "integer", "minimum": 0, "maximum": 16384},
+            {"type": "integer", "minimum": 1, "maximum": 16384},
+            {"type": "integer", "minimum": 1, "maximum": 16384}
+          ]
+        },
+        "desaturate": {"$ref": "manifest.schema.json#/$defs/imageTemplateStrength"},
+        "brightness": {"type": "integer", "minimum": -255, "maximum": 255},
+        "contrast": {"type": "number", "minimum": -100, "maximum": 100},
+        "wear": {
+          "type": "object",
+          "required": ["asset", "opacity"],
+          "additionalProperties": false,
+          "properties": {
+            "asset": {"$ref": "manifest.schema.json#/$defs/imageTemplateAsset"},
+            "opacity": {"$ref": "manifest.schema.json#/$defs/imageTemplateStrength"}
+          }
+        }
+      }
+    },
+    "imageAnimation": {
+      "type": "object",
+      "required": ["frameCount", "fps"],
+      "additionalProperties": false,
+      "properties": {
+        "frameCount": {"type": "integer", "minimum": 2, "maximum": 16384},
+        "fps": {"type": "integer", "minimum": 1, "maximum": 120},
+        "startMs": {"type": "integer", "minimum": 0, "maximum": 599999},
+        "endMs": {"type": "integer", "minimum": 1, "maximum": 600000},
+        "overlayStep": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {"type": "integer", "minimum": -16384, "maximum": 16384}
+        },
+        "pan": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {"type": "integer", "minimum": -100, "maximum": 100}
+        },
+        "zoom": {"type": "integer", "minimum": 0, "maximum": 200},
+        "flipX": {"type": "boolean"},
+        "flipY": {"type": "boolean"}
+      }
+    },
+    "imageTemplateOutput": {
+      "type": "object",
+      "required": ["id", "size", "format"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,79}$"},
+        "size": {"$ref": "manifest.schema.json#/$defs/imageTemplateDimensions"},
+        "format": {"enum": ["dds", "tga"]},
+        "ddsPixelFormat": {"enum": ["bgra8", "a8r8g8b8", "bc1", "bc3", "r5g6b5", "a1r5g5b5"]},
+        "mipmaps": {"type": "boolean"},
+        "animation": {"$ref": "manifest.schema.json#/$defs/imageAnimation"},
+        "frames": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16384,
+          "items": {"$ref": "manifest.schema.json#/$defs/imageTemplateFrame"}
+        }
+      },
+      "if": {"properties": {"format": {"const": "tga"}}},
+      "then": {
+        "not": {
+          "anyOf": [
+            {"required": ["ddsPixelFormat"]},
+            {"required": ["mipmaps"], "properties": {"mipmaps": {"const": true}}}
+          ]
+        }
+      }
+    },
+    "imageTemplate": {
+      "type": "object",
+      "required": ["id", "labels", "outputs"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,79}$"},
+        "labels": {"$ref": "manifest.schema.json#/$defs/builtinLabels"},
+        "editorSlot": {"enum": ["leader", "advisor", "radio", "flag"]},
+        "outputs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {"$ref": "manifest.schema.json#/$defs/imageTemplateOutput"}
+        }
+      }
+    }
+  }
+}

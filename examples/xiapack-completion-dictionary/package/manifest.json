@@ -1,0 +1,107 @@
+{
+  "schema": "xia.extension.package.v1",
+  "id": "dev.example.hoi4-dictionary",
+  "name": "HOI4 补全词库",
+  "version": "1.0.1",
+  "publisher": "example",
+  "license": "MIT",
+  "apiVersion": "2.0",
+  "host": {
+    "minVersion": "0.2.2",
+    "maxVersionExclusive": "3.0.0"
+  },
+  "games": [
+    "hoi4"
+  ],
+  "entrypoints": {},
+  "contributes": {
+    "tutorials": [
+      {
+        "id": "dev.example.hoi4-dictionary.guide",
+        "labels": {
+          "zh-CN": "使用补全词库",
+          "en-US": "Use the completion dictionary"
+        },
+        "markdown": {
+          "zh-CN": "在效果块里输入 swap_ideas 或搜索中文别名，选中词条后填写两个理念。替换型词条优先于同名默认补全。",
+          "en-US": "In an effect block, look up swap_ideas or its alias. Insert the snippet and fill in both ideas. A replacement entry takes priority over the matching built-in suggestion."
+        }
+      }
+    ],
+    "scriptCompletions": [
+      {
+        "id": "swap_ideas",
+        "kind": "effect",
+        "replace": true,
+        "insertText": "swap_ideas = {\n\tadd_idea = \n\tremove_idea = \n}",
+        "cursorOffset": 27,
+        "aliases": {
+          "l_simp_chinese": [
+            "替换民族精神",
+            "更换民族精神",
+            "换精神",
+            "替换国家精神"
+          ],
+          "l_english": [
+            "Replace national spirit",
+            "Swap ideas",
+            "Change national spirit"
+          ]
+        }
+      },
+      {
+        "id": "swap_ideas_timed",
+        "kind": "effect",
+        "insertText": "swap_ideas = {\n\tadd_idea = \n\tremove_idea = \n\tdays = \n}",
+        "cursorOffset": 27,
+        "aliases": {
+          "l_simp_chinese": [
+            "限时替换民族精神",
+            "限时换精神",
+            "限时替换国家精神"
+          ],
+          "l_english": [
+            "Replace national spirit for a duration",
+            "Timed spirit swap"
+          ]
+        }
+      },
+      {
+        "id": "has_resources_amount",
+        "kind": "trigger",
+        "replace": true,
+        "insertText": "has_resources_amount = {\n\tresource = \n\tamount > \n}",
+        "cursorOffset": 37,
+        "aliases": {
+          "l_simp_chinese": [
+            "地区资源数量大于",
+            "资源大于",
+            "州资源数量"
+          ],
+          "l_english": [
+            "State resource amount above",
+            "Resource threshold",
+            "State resources"
+          ]
+        }
+      },
+      {
+        "id": "stability_factor",
+        "kind": "modifier",
+        "replace": true,
+        "insertText": "stability_factor = ",
+        "cursorOffset": 19,
+        "aliases": {
+          "l_simp_chinese": [
+            "稳定度加成",
+            "稳定度系数"
+          ],
+          "l_english": [
+            "Stability bonus",
+            "Stability factor"
+          ]
+        }
+      }
+    ]
+  }
+}

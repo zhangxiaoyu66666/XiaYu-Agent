@@ -1,0 +1,50 @@
+{
+  "schema": "xia-agent.theme-pack.v1",
+  "theme": {
+    "id": "xia-cyber-red",
+    "version": "1.0.0",
+    "label": "Xia Cyber Red",
+    "colorScheme": "dark",
+    "palette": ["#0d0d0d", "#ff667d", "#fff4f6"],
+    "tokens": {
+      "appBg": "#0d0d0d",
+      "shellBg": "#101014",
+      "titlebarBg": "#151515",
+      "panel": "#151515",
+      "panelStrong": "#1c1c1c",
+      "controlBg": "#252228",
+      "text": "#fff4f6",
+      "muted": "#c99aa2",
+      "line": "#63474f",
+      "accent": "#ff667d",
+      "accentSoft": "rgba(139, 0, 0, 0.28)",
+      "danger": "#ff8395",
+      "success": "#39d98a",
+      "warning": "#efc467"
+    },
+    "scenes": {
+      "startup": {
+        "html": "runtime/signal.html",
+        "css": "runtime/scenes.css"
+      },
+      "home": {
+        "html": "runtime/wallpaper.html",
+        "css": "runtime/scenes.css",
+        "script": "runtime/scenes.js",
+        "assets": ["assets/signal.webm"]
+      },
+      "agentPanel": {
+        "html": "runtime/wallpaper.html",
+        "css": "runtime/scenes.css",
+        "script": "runtime/scenes.js",
+        "assets": ["assets/signal.webm"]
+      },
+      "agentWidget": {
+        "html": "runtime/player.html",
+        "css": "runtime/scenes.css",
+        "script": "runtime/scenes.js",
+        "assets": ["assets/pulse.wav"]
+      }
+    }
+  }
+}

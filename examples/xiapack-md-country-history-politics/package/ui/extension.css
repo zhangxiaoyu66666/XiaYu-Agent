@@ -1,0 +1,22 @@
+:root {
+  color: var(--ink, #242424);
+  background: var(--panel, #fff);
+  font: 13px/1.45 "Segoe UI", system-ui, sans-serif;
+}
+:root[data-color-scheme="dark"] { color-scheme: dark; }
+body { margin: 0; }
+.panel { padding: 12px; }
+[hidden] { display: none !important; }
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 8px;
+}
+label { display: grid; gap: 4px; }
+section { border-block-start: 1px solid var(--line, #d1d1d1); margin-block: 12px 0; padding-block-start: 10px; }
+h2 { font-size: 1em; margin: 0 0 4px; }
+p { margin: 4px 0 8px; color: var(--muted, #616161); }
+p:empty { display: none; }
+fluent-dropdown, fluent-text-input { min-inline-size: 0; width: 100%; }
+fluent-button { margin-block-start: 6px; }
+#md-status[data-state="error"], #md-transfer[data-invalid="true"] { color: var(--danger, #b10e1e); }

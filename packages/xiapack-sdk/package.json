@@ -1,0 +1,122 @@
+{
+  "name": "@xiadev/extension-sdk",
+  "version": "2.0.2",
+  "description": "Author SDK for the Xia Agent XIAPACK extension API.",
+  "license": "MIT",
+  "type": "module",
+  "types": "./types/index.d.ts",
+  "files": [
+    "src",
+    "types",
+    "schemas",
+    "docs",
+    "tools",
+    "author-kit/licenses",
+    "validateManifest.mjs",
+    "LICENSE",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./src/index.js",
+      "default": "./src/index.js"
+    },
+    "./fluent": {
+      "types": "./types/fluent.d.ts",
+      "import": "./src/fluent.js",
+      "default": "./src/fluent.js"
+    },
+    "./script": {
+      "types": "./types/script.d.ts",
+      "import": "./src/ScriptHighlight.js",
+      "default": "./src/ScriptHighlight.js"
+    },
+    "./document-binding": {
+      "types": "./types/document-binding.d.ts",
+      "import": "./src/DocumentBinding.js",
+      "default": "./src/DocumentBinding.js"
+    },
+    "./document-edits": {
+      "types": "./types/document-edits.d.ts",
+      "import": "./src/DocumentSourceEdits.js",
+      "default": "./src/DocumentSourceEdits.js"
+    },
+    "./dropdown": {
+      "types": "./types/dropdown.d.ts",
+      "import": "./src/FluentDropdownValue.js",
+      "default": "./src/FluentDropdownValue.js"
+    },
+    "./native-controls": {
+      "types": "./types/native-controls.d.ts",
+      "import": "./src/FluentNativeControlBridge.js",
+      "default": "./src/FluentNativeControlBridge.js"
+    },
+    "./basic-controls": {
+      "types": "./types/basic-controls.d.ts",
+      "import": "./src/FluentBasicControls.js",
+      "default": "./src/FluentBasicControls.js"
+    },
+    "./variable-list": {
+      "types": "./types/variable-list.d.ts",
+      "import": "./src/VariableHeightList.js",
+      "default": "./src/VariableHeightList.js"
+    },
+    "./localisation-inline": {
+      "types": "./types/localisation-inline.d.ts",
+      "import": "./src/LocalisationInline.js",
+      "default": "./src/LocalisationInline.js"
+    },
+    "./theme": {
+      "types": "./types/theme.d.ts",
+      "import": "./src/ThemeBridge.js",
+      "default": "./src/ThemeBridge.js"
+    },
+    "./ui-controls": {
+      "types": "./types/ui-controls.d.ts",
+      "import": "./src/UiControlPrimitives.js",
+      "default": "./src/UiControlPrimitives.js"
+    },
+    "./command": {
+      "types": "./types/command.d.ts",
+      "import": "./src/CommandBridge.js",
+      "default": "./src/CommandBridge.js"
+    },
+    "./automation": {
+      "types": "./types/automation.d.ts",
+      "import": "./src/UiAutomationTarget.js",
+      "default": "./src/UiAutomationTarget.js"
+    },
+    "./rpc-policy": {
+      "types": "./types/rpc-policy.d.ts",
+      "import": "./src/RpcPolicy.js",
+      "default": "./src/RpcPolicy.js"
+    },
+    "./inline-template": {
+      "types": "./types/inline-template.d.ts",
+      "import": "./src/InlineTemplate.js",
+      "default": "./src/InlineTemplate.js"
+    },
+    "./image-template": {
+      "types": "./types/image-template.d.ts",
+      "import": "./src/ImageTemplateContract.js",
+      "default": "./src/ImageTemplateContract.js"
+    },
+    "./provider": {
+      "types": "./types/provider.d.ts",
+      "import": "./src/ProviderBridge.js",
+      "default": "./src/ProviderBridge.js"
+    }
+  },
+  "dependencies": {
+    "@fluentui/tokens": "1.0.0-alpha.23",
+    "@fluentui/web-components": "3.0.0",
+    "@microsoft/fast-element": "3.0.1",
+    "@tanstack/virtual-core": "3.17.11",
+    "acorn": "8.19.0",
+    "ajv": "8.20.0",
+    "picomatch": "4.0.5",
+    "prismjs": "1.30.0",
+    "semver": "7.8.6"
+  }
+}

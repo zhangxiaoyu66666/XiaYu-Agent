@@ -1,0 +1,419 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xiadev.local/schemas/xiapack/opening.schema.json",
+  "$defs": {
+    "inlineTool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "labels", "trigger", "target", "filePatterns"],
+      "properties": {
+        "id": {"type": "string", "maxLength": 160, "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)+$"},
+        "labels": {"$ref": "manifest.schema.json#/$defs/builtinLabels"},
+        "descriptions": {"$ref": "manifest.schema.json#/$defs/builtinLabels"},
+        "icon": {"enum": ["edit", "map", "flag", "sparkle", "sliders", "people", "coins", "document"]},
+        "category": {"enum": ["general", "map", "country", "economy", "politics", "object"]},
+        "filePatterns": {"$ref": "manifest.schema.json#/$defs/builtinPatterns"},
+        "scopes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "uniqueItems": true,
+          "items": {"enum": ["effect", "trigger", "syntax", "modifier", "localisation"]}
+        },
+        "editScope": {"enum": ["caret", "block"], "default": "caret"},
+        "target": {"enum": ["widget", "form", "host:map.state", "host:map.province", "host:gfx.sprite"]},
+        "trigger": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "properties": {
+            "kind": {"enum": ["mention", "valuePicker", "codeAction", "scriptEditorToolbar"]},
+            "mention": {"$ref": "manifest.schema.json#/$defs/inlineMention"},
+            "mentions": {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {"pattern": "^\\S+$"},
+              "additionalProperties": {"$ref": "manifest.schema.json#/$defs/inlineMention"}
+            },
+            "aliases": {
+              "type": "array",
+              "maxItems": 8,
+              "uniqueItems": true,
+              "items": {"$ref": "manifest.schema.json#/$defs/inlineMention"}
+            },
+            "valueKinds": {"$ref": "manifest.schema.json#/$defs/inlineSelectors", "maxItems": 16},
+            "assignmentKeys": {"$ref": "manifest.schema.json#/$defs/inlineSelectors", "maxItems": 64}
+          },
+          "allOf": [
+            {
+              "if": {"properties": {"kind": {"const": "mention"}}},
+              "then": {"anyOf": [{"required": ["mention"]}, {"required": ["mentions"]}]},
+              "else": {"not": {"anyOf": [{"required": ["mention"]}, {"required": ["mentions"]}, {"required": ["aliases"]}]}}
+            },
+            {
+              "if": {"properties": {"kind": {"const": "valuePicker"}}},
+              "then": {
+                "anyOf": [
+                  {"required": ["valueKinds"], "properties": {"valueKinds": {"minItems": 1}}},
+                  {
+                    "required": ["assignmentKeys"],
+                    "properties": {"assignmentKeys": {"minItems": 1}}
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "widget": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["presentation"],
+          "properties": {
+            "presentation": {"enum": ["popover", "modal", "drawer"]},
+            "width": {"type": "integer", "minimum": 240, "maximum": 1200},
+            "height": {"type": "integer", "minimum": 160, "maximum": 860}
+          },
+          "if": {"properties": {"presentation": {"const": "popover"}}},
+          "then": {"properties": {"width": {"maximum": 720}, "height": {"maximum": 640}}}
+        },
+        "form": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["fields"],
+          "properties": {
+            "fields": {"type": "array", "minItems": 1, "maxItems": 16, "items": {"$ref": "manifest.schema.json#/$defs/inlineField"}},
+            "template": {"$ref": "manifest.schema.json#/$defs/inlineTemplate"},
+            "formatter": {"const": "backend"},
+            "wrapScopeField": {"type": "string"}
+          },
+          "oneOf": [
+            {"required": ["template"], "not": {"required": ["formatter"]}},
+            {"required": ["formatter"], "not": {"anyOf": [{"required": ["template"]}, {"required": ["wrapScopeField"]}]}}
+          ]
+        },
+        "picker": {"$ref": "manifest.schema.json#/$defs/inlinePicker"},
+        "insertTemplate": {
+          "$ref": "manifest.schema.json#/$defs/inlineTemplate",
+          "pattern": "\\{\\{\\s*id\\s*\\}\\}"
+        }
+      },
+      "allOf": [
+        {
+          "if": {"required": ["widget"]},
+          "then": {"properties": {"target": {"const": "widget"}}}
+        },
+        {
+          "if": {"properties": {"target": {"const": "form"}}},
+          "then": {"required": ["form"]},
+          "else": {"not": {"required": ["form"]}}
+        },
+        {
+          "if": {"properties": {"target": {"enum": ["widget", "form"]}}},
+          "then": {"not": {"anyOf": [{"required": ["picker"]}, {"required": ["insertTemplate"]}]}}
+        },
+        {
+          "if": {"properties": {"target": {"const": "host:map.state"}}},
+          "then": {"properties": {"picker": {"properties": {"mode": {"const": "box"}}}}}
+        },
+        {
+          "if": {"properties": {"target": {"const": "host:map.province"}}},
+          "then": {"properties": {"picker": {"properties": {"mode": {"const": "path"}}}}}
+        },
+        {
+          "if": {"properties": {"target": {"const": "host:gfx.sprite"}}},
+          "then": {"properties": {"picker": {"properties": {"multiple": {"const": false}, "mode": false}}}}
+        },
+        {
+          "if": {"properties": {"scopes": {"contains": {"const": "localisation"}}}},
+          "then": {
+            "properties": {
+              "trigger": {
+                "properties": {
+                  "mention": {"$ref": "manifest.schema.json#/$defs/inlineLocalisationMention"},
+                  "mentions": {"additionalProperties": {"$ref": "manifest.schema.json#/$defs/inlineLocalisationMention"}},
+                  "aliases": {"items": {"$ref": "manifest.schema.json#/$defs/inlineLocalisationMention"}}
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+
+    "inlineSelectors": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "pattern": "^[^\\s\\u0000-\\u001f\\u007f-\\u009f]+$"
+      }
+    },
+    "openingName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+    },
+    "openingGuiFile": {
+      "type": "string",
+      "maxLength": 512,
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.?/)[^\\\\:]+\\.[gG][uU][iI]$"
+    },
+    "openingScriptFile": {
+      "type": "string",
+      "maxLength": 512,
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.?/)[^\\\\:]+\\.[tT][xX][tT]$"
+    },
+    "openingIdentifier": {"type": "string", "maxLength": 160, "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$"},
+    "openingBuiltin": {
+      "enum": [
+        "country-history",
+        "idea",
+        "decision",
+        "focus",
+        "technology",
+        "character",
+        "localisation",
+        "map",
+        "gui-source",
+        "politics"
+      ]
+    },
+    "openingCanvas": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": ["file", "window"],
+        "additionalProperties": false,
+        "properties": {
+          "file": {"$ref": "manifest.schema.json#/$defs/openingGuiFile"},
+          "window": {"$ref": "manifest.schema.json#/$defs/openingIdentifier"},
+          "visible": {"type": "boolean"},
+          "controls": {
+            "type": "object",
+            "minProperties": 1,
+            "maxProperties": 128,
+            "propertyNames": {"$ref": "manifest.schema.json#/$defs/openingIdentifier"},
+            "additionalProperties": {"type": "boolean"}
+          },
+          "runtime": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["scriptedGui", "state"],
+            "properties": {
+              "scriptedGui": {"$ref": "manifest.schema.json#/$defs/openingGui/properties/runtime/properties/scriptedGui"},
+              "state": {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": false,
+                "properties": {
+                  "flags": {
+                    "$ref": "manifest.schema.json#/$defs/openingGui/properties/runtime/properties/state/properties/flags"
+                  },
+                  "variables": {
+                    "$ref": "manifest.schema.json#/$defs/openingGui/properties/runtime/properties/state/properties/variables"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "anyOf": [{"required": ["visible"]}, {"required": ["controls"]}, {"required": ["runtime"]}]
+      }
+    },
+    "openingRoutes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "file": {"$ref": "manifest.schema.json#/$defs/openingGuiFile"},
+          "window": {"$ref": "manifest.schema.json#/$defs/openingName"},
+          "script": {"$ref": "manifest.schema.json#/$defs/openingScriptFile"},
+          "id": {"$ref": "manifest.schema.json#/$defs/openingName"},
+          "control": {"$ref": "manifest.schema.json#/$defs/openingName"},
+          "mechanism": {"$ref": "manifest.schema.json#/$defs/openingName"},
+          "trigger": {"enum": ["click", "doubleClick", "contextMenu"]},
+          "action": {"enum": ["editor", "section", "scene", "builtin"]},
+          "target": {"$ref": "manifest.schema.json#/$defs/openingIdentifier"},
+          "objectId": {"$ref": "manifest.schema.json#/$defs/openingIdentifier"},
+          "field": {"$ref": "manifest.schema.json#/$defs/openingIdentifier"}
+        },
+        "allOf": [
+          {
+            "if": {"required": ["action"]},
+            "then": {"required": ["target"]},
+            "else": {"not": {"required": ["target"]}}
+          },
+          {
+            "if": {"required": ["action"], "properties": {"action": {"const": "builtin"}}},
+            "then": {"properties": {"target": {"$ref": "manifest.schema.json#/$defs/openingBuiltin"}}},
+            "else": {"not": {"anyOf": [{"required": ["field"]}, {"required": ["objectId"]}]}}
+          }
+        ],
+        "anyOf": [{"required": ["file"]}, {"required": ["script"]}, {"required": ["mechanism"]}]
+      }
+    },
+    "openingGuiLayer": {
+      "type": "object",
+      "required": ["file", "window"],
+      "additionalProperties": false,
+      "properties": {
+        "file": {"$ref": "manifest.schema.json#/$defs/openingGuiFile"},
+        "window": {"$ref": "manifest.schema.json#/$defs/openingName"},
+        "viewModel": {"type": "object"}
+      }
+    },
+    "openingGui": {
+      "type": "object",
+      "additionalProperties": false,
+      "oneOf": [
+        {"required": ["file", "window"], "not": {"required": ["layers"]}},
+        {
+          "required": ["layers"],
+          "not": {
+            "anyOf": [{"required": ["file"]}, {"required": ["window"]}, {"required": ["viewModel"]}]
+          }
+        }
+      ],
+      "not": {"required": ["parentWindowToken", "parentWindowName"]},
+      "properties": {
+        "file": {"$ref": "manifest.schema.json#/$defs/openingGuiFile"},
+        "window": {"$ref": "manifest.schema.json#/$defs/openingName"},
+        "layers": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {"$ref": "manifest.schema.json#/$defs/openingGuiLayer"}
+        },
+        "mode": {"const": "plugin-driven"},
+        "viewModel": {"type": "object"},
+        "parentWindowName": {"$ref": "manifest.schema.json#/$defs/openingName"},
+        "parentWindowToken": {"$ref": "manifest.schema.json#/$defs/openingName"},
+        "bindings": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "required": ["control"],
+            "additionalProperties": false,
+            "properties": {
+              "control": {"$ref": "manifest.schema.json#/$defs/openingName"},
+              "text": {"type": "string", "maxLength": 4096},
+              "sprite": {"type": "string"}
+            }
+          }
+        },
+        "runtime": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "scriptedGui": {
+              "type": "object",
+              "required": ["file", "id"],
+              "additionalProperties": false,
+              "properties": {
+                "file": {"$ref": "manifest.schema.json#/$defs/openingScriptFile"},
+                "id": {"$ref": "manifest.schema.json#/$defs/openingName"}
+              }
+            },
+            "start": {
+              "type": "object",
+              "required": ["control"],
+              "additionalProperties": false,
+              "properties": {
+                "control": {"$ref": "manifest.schema.json#/$defs/openingName"},
+                "event": {"enum": ["click", "right_click", "control_click", "shift_click", "alt_click"]}
+              }
+            },
+            "state": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "flags": {
+                  "type": "object",
+                  "maxProperties": 128,
+                  "additionalProperties": {"type": "boolean"}
+                },
+                "variables": {
+                  "type": "object",
+                  "maxProperties": 128,
+                  "additionalProperties": {"type": ["number", "string"]}
+                },
+                "arrays": {
+                  "type": "object",
+                  "maxProperties": 128,
+                  "additionalProperties": {"type": "array", "maxItems": 2048, "items": {"type": ["number", "string"]}}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "openingScene": {
+      "type": "object",
+      "required": ["scope"],
+      "additionalProperties": false,
+      "properties": {
+        "scope": {"enum": ["country", "bookmark"]},
+        "presentation": {"enum": ["popup", "page"]},
+        "autoOpen": {"type": "boolean"},
+        "gui": {"$ref": "manifest.schema.json#/$defs/openingGui"},
+        "driver": {"type": "boolean"},
+        "labels": {"$ref": "manifest.schema.json#/$defs/builtinLabels"}
+      }
+    },
+    "implementation": {
+      "type": "object",
+      "required": ["id", "kind", "target", "implementation"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "maxLength": 160, "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$"},
+        "target": {"type": "string", "maxLength": 160},
+        "kind": {"enum": ["editor", "editor-section", "rule", "scene", "parser", "script"]},
+        "implementation": {"type": "string", "minLength": 1},
+        "mode": {"enum": ["augment", "replace"]},
+        "canvas": {"$ref": "manifest.schema.json#/$defs/openingCanvas"},
+        "routes": {"$ref": "manifest.schema.json#/$defs/openingRoutes"},
+        "opening": {"$ref": "manifest.schema.json#/$defs/openingScene"},
+        "filePatterns": {"type": "array", "items": {"type": "string"}}
+      },
+      "if": {"properties": {"kind": {"enum": ["scene", "script"]}}},
+      "else": {"required": ["filePatterns"], "properties": {"filePatterns": {"minItems": 1}}},
+      "allOf": [
+        {
+          "if": {"properties": {"kind": {"const": "script"}}},
+          "then": {
+            "properties": {
+              "target": {"pattern": "^hoi4\\.(effect|trigger)\\.[a-z_][a-z0-9_.:-]*$"},
+              "implementation": {"pattern": "^scripts/[^\\\\]+\\.txt$"}
+            }
+          },
+          "else": {"properties": {"target": {"pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$"}}}
+        },
+        {
+          "if": {"properties": {"kind": {"const": "editor-section"}}},
+          "then": {"properties": {"target": {"$ref": "manifest.schema.json#/$defs/editorSectionSlot"}}}
+        },
+        {"if": {"required": ["opening"]}, "then": {"properties": {"kind": {"const": "scene"}}}},
+        {
+          "if": {"required": ["mode"]},
+          "then": {"properties": {"kind": {"const": "editor-section"}}}
+        },
+        {
+          "if": {"anyOf": [{"required": ["routes"]}, {"required": ["canvas"]}]},
+          "then": {"properties": {"kind": {"enum": ["editor-section", "scene"]}}}
+        }
+      ]
+    }
+  }
+}

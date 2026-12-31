@@ -1,0 +1,73 @@
+{
+  "schema": "xia.extension.package.v1",
+  "apiVersion": "2.0",
+  "id": "dev.example.inline-tools",
+  "version": "1.0.0",
+  "name": "Inline Tools",
+  "publisher": "Example",
+  "license": "MIT",
+  "host": {"minVersion": "0.2.2"},
+  "games": ["hoi4"],
+  "entrypoints": {"ui": "ui/index.html"},
+  "permissions": [
+    {"capability": "project.read", "patterns": ["events/**/*.txt", "common/national_focus/**/*.txt", "common/country_tags/**/*.txt"]},
+    {"capability": "project.draft.propose", "patterns": ["events/**/*.txt", "common/national_focus/**/*.txt"]},
+    {"capability": "hoi4.localisation.read"},
+    {"capability": "hoi4.localisation.propose", "patterns": ["localisation/**"]}
+  ],
+  "contributes": {
+    "inlineTools": [
+      {
+        "id": "dev.example.inline-tools.tooltip",
+        "labels": {"zh-CN": "地区提示", "en-US": "State tooltip"},
+        "descriptions": {"zh-CN": "为所选地区创建提示", "en-US": "Create a tooltip for selected states"},
+        "icon": "map",
+        "category": "map",
+        "filePatterns": ["events/**/*.txt", "common/national_focus/**/*.txt"],
+        "scopes": ["effect", "syntax"],
+        "trigger": {"kind": "mention", "mentions": {"zh-CN": "@地区提示", "en-US": "@stateTooltip"}},
+        "target": "widget",
+        "widget": {"presentation": "drawer", "width": 480, "height": 680}
+      },
+      {
+        "id": "dev.example.inline-tools.transfer",
+        "labels": {"zh-CN": "转让地区", "en-US": "Transfer states"},
+        "icon": "flag",
+        "category": "country",
+        "filePatterns": ["events/**/*.txt", "common/national_focus/**/*.txt"],
+        "scopes": ["effect", "syntax"],
+        "trigger": {
+          "kind": "mention",
+          "mentions": {"zh-CN": "@转让地区", "en-US": "@transferStates"},
+          "aliases": ["@转让"]
+        },
+        "target": "form",
+        "form": {
+          "fields": [
+            {"id": "country", "kind": "country_tag", "labels": {"zh-CN": "接收国", "en-US": "Recipient"}},
+            {
+              "id": "states",
+              "kind": "state_multi",
+              "labels": {"zh-CN": "地区", "en-US": "States"},
+              "picker": {"multiple": true, "mode": "box"}
+            }
+          ],
+          "wrapScopeField": "country",
+          "template": "{{#each states}}transfer_state = {{this}}\n{{/each}}"
+        }
+      },
+      {
+        "id": "dev.example.inline-tools.select",
+        "labels": {"zh-CN": "选择地区", "en-US": "Pick states"},
+        "icon": "map",
+        "category": "map",
+        "filePatterns": ["events/**/*.txt", "common/national_focus/**/*.txt"],
+        "scopes": ["effect", "syntax"],
+        "trigger": {"kind": "mention", "mention": "@选择地区", "mentions": {"en-US": "@pickStates"}},
+        "target": "host:map.state",
+        "picker": {"multiple": true, "mode": "box"},
+        "insertTemplate": "transfer_state = {{id}}"
+      }
+    ]
+  }
+}

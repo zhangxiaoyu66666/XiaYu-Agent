@@ -1,0 +1,6 @@
+node_modules/
+dist/
+*.xiapack
+*.log
+__pycache__/
+examples/*/package/ui/extension.js

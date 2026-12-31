@@ -1,0 +1,68 @@
+{
+  "schema": "xia.extension.package.v1",
+  "id": "dev.example.focus-completion-flag",
+  "name": "Focus completion flag",
+  "version": "1.0.3",
+  "publisher": "Xia Agent Examples",
+  "license": "MIT",
+  "apiVersion": "2.0",
+  "host": { "minVersion": "0.2.2", "maxVersionExclusive": "3.0.0" },
+  "games": ["hoi4"],
+  "entrypoints": { "ui": "ui/index.html" },
+  "permissions": [
+    { "capability": "project.read", "patterns": ["common/national_focus/**/*.txt"] },
+    { "capability": "hoi4.clausewitz.ast.query" },
+    { "capability": "project.writeBuiltinEditorFields", "patterns": ["common/national_focus/**/*.txt"] }
+  ],
+  "contributes": {
+    "tutorials": [
+      {
+        "id": "dev.example.focus-completion-flag.guide",
+        "labels": {
+          "zh-CN": "检查国策前置与完成旗标",
+          "en-US": "Inspect prerequisites and completion flags"
+        },
+        "markdown": {
+          "zh-CN": "选中国策，查看前置摘要，在属性中切换完成旗标。保存前检查完成奖励中的改动。",
+          "en-US": "Select a focus and inspect the prerequisite summary. Toggle its completion flag in the properties and review the change in the completion reward."
+        }
+      }
+    ],
+    "commands": [{
+      "id": "dev.example.focus-completion-flag.check-prerequisites",
+      "title": "Inspect prerequisites",
+      "labels": { "en-US": "Inspect prerequisites", "zh-CN": "检查前置国策" },
+      "builtin": { "objectKind": "focus", "placements": ["topbar", "contextMenu"], "filePatterns": ["common/national_focus/**/*.txt"] }
+    }],
+    "editors": [{
+      "id": "dev.example.focus-completion-flag.prerequisites",
+      "label": "Prerequisites",
+      "labels": { "en-US": "Prerequisites", "zh-CN": "前置国策" },
+      "fileOpenMode": "augment",
+      "filePatterns": ["common/national_focus/**/*.txt"],
+      "builtin": { "objectKind": "focus", "placement": "workspace.aside" }
+    }],
+    "validators": [{
+      "id": "dev.example.focus-completion-flag.rules",
+      "title": "Focus completion flag",
+      "issueCode": "xia-example-focus-completion-flag",
+      "filePatterns": ["common/national_focus/**/*.txt"],
+      "scriptFields": [{
+        "path": ["focus", "completion_reward", "set_country_flag"],
+        "valuePrefix": "xia_example_focus_",
+        "valueSchema": { "type": "string", "enum": ["xia_example_focus_completed"] }
+      }]
+    }],
+    "editorFields": [{
+      "id": "dev.example.focus-completion-flag.completed",
+      "objectKind": "focus",
+      "blockPath": ["completion_reward"],
+      "binding": { "kind": "flagToggle", "setKey": "set_country_flag", "clearKey": "clr_country_flag",
+        "flag": "xia_example_focus_completed", "blockValueKey": "flag" },
+      "validatorId": "dev.example.focus-completion-flag.rules",
+      "ruleIndex": 0,
+      "labels": { "en-US": "Set completion flag", "zh-CN": "设定完成旗标" },
+      "filePatterns": ["common/national_focus/**/*.txt"]
+    }]
+  }
+}

@@ -1,0 +1,186 @@
+{
+  "schema": "xia.extension.package.v1",
+  "id": "dev.example.motion-atlas",
+  "name": "Motion Atlas",
+  "version": "1.0.2",
+  "publisher": "Xia Agent Examples",
+  "license": "MIT",
+  "apiVersion": "2.0",
+  "host": {
+    "minVersion": "0.2.2",
+    "maxVersionExclusive": "1.0.0"
+  },
+  "games": [
+    "hoi4"
+  ],
+  "entrypoints": {
+    "ui": "ui/index.html"
+  },
+  "permissions": [
+    {
+      "capability": "media.audio"
+    },
+    {
+      "capability": "host.localFile.import"
+    },
+    {
+      "capability": "ai.image.generate"
+    },
+    {
+      "capability": "hoi4.map.overlay"
+    },
+    {
+      "capability": "project.read",
+      "patterns": [
+        "history/states/**",
+        "map/definition.csv",
+        "map/strategicregions/**"
+      ]
+    },
+    {
+      "capability": "project.draft.propose",
+      "patterns": [
+        "interface/motion_atlas.gfx",
+        "common/scripted_localisation/motion_atlas_*.txt",
+        "localisation/**"
+      ]
+    },
+    {
+      "capability": "project.binary.draft.propose",
+      "patterns": [
+        "gfx/interface/motion_atlas/*.dds",
+        "music/motion_atlas_*.ogg"
+      ]
+    },
+    {
+      "capability": "hoi4.localisation.read"
+    },
+    {
+      "capability": "hoi4.localisation.propose",
+      "patterns": [
+        "localisation/**"
+      ]
+    }
+  ],
+  "contributes": {
+    "tutorials": [
+      {
+        "id": "dev.example.motion-atlas.guide",
+        "labels": {
+          "zh-CN": "预览动态插画",
+          "en-US": "Preview a motion atlas"
+        },
+        "markdown": {
+          "zh-CN": "在插件工作区选择素材和输出样式。地图上选中省份后可编辑对应插画信息，确认预览和路径再暂存。",
+          "en-US": "Choose source images and an output style in the plugin workspace. Select a province on the map to edit its illustration. Review the preview and paths before staging."
+        }
+      }
+    ],
+    "editors": [
+      {
+        "id": "dev.example.motion-atlas.artwork",
+        "fileOpenMode": "standalone",
+        "mediaReceiver": true,
+        "labels": {
+          "zh-CN": "动态插画",
+          "en-US": "Motion artwork"
+        },
+        "ui": "ui/index.html"
+      },
+      {
+        "id": "dev.example.motion-atlas.location",
+        "labels": {
+          "zh-CN": "省份插画",
+          "en-US": "Province artwork"
+        },
+        "filePatterns": [
+          "map/definition.csv"
+        ],
+        "fileOpenMode": "augment",
+        "mediaReceiver": true,
+        "builtin": {
+          "objectKind": "province",
+          "placement": "inspector"
+        }
+      }
+    ],
+    "mapModes": [
+      {
+        "id": "dev.example.motion-atlas.brush",
+        "labels": {
+          "zh-CN": "绘制选区",
+          "en-US": "Paint district"
+        },
+        "controls": true,
+        "editTool": "brush"
+      },
+      {
+        "id": "dev.example.motion-atlas.rectangle",
+        "labels": {
+          "zh-CN": "选区框选",
+          "en-US": "Select district"
+        },
+        "controls": true,
+        "editTool": "rectangle"
+      }
+    ],
+    "imageTemplates": [
+      {
+        "id": "r5g6b5",
+        "labels": {
+          "zh-CN": "动态条带 r5g6b5",
+          "en-US": "Animated strip r5g6b5"
+        },
+        "outputs": [
+          {
+            "id": "strip",
+            "size": [
+              156,
+              210
+            ],
+            "format": "dds",
+            "ddsPixelFormat": "r5g6b5",
+            "mipmaps": false,
+            "animation": {
+              "frameCount": 90,
+              "fps": 15,
+              "zoom": 5,
+              "pan": [
+                5,
+                0
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "bgra8",
+        "labels": {
+          "zh-CN": "动态条带 bgra8",
+          "en-US": "Animated strip bgra8"
+        },
+        "outputs": [
+          {
+            "id": "strip",
+            "size": [
+              156,
+              210
+            ],
+            "format": "dds",
+            "ddsPixelFormat": "bgra8",
+            "mipmaps": false,
+            "animation": {
+              "frameCount": 90,
+              "fps": 15,
+              "zoom": 5,
+              "pan": [
+                5,
+                0
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

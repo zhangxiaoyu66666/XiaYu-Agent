@@ -1,21 +1,13 @@
-MIT License
+License scope / 授权范围
 
-Copyright (c) 2026 XiaYu Agent contributors
+The XIAPACK extension SDK in packages/xiapack-sdk is distributed under
+the MIT License. The full notice is in packages/xiapack-sdk/LICENSE.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+XiaYu Agent is a closed-source desktop application. Its source code and
+binaries are outside the SDK license. Examples, third-party dependencies
+and assets are subject to their own license notices. Previously distributed
+versions retain their original notices.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+XIAPACK 扩展 SDK 采用 MIT 许可证，完整条款见 packages/xiapack-sdk/LICENSE。
+夏语智能体桌面应用保持闭源，应用源代码和可执行程序不在 SDK 的授权范围内。
+示例、第三方依赖及素材适用各自的许可声明。此前分发的版本保留原有许可声明。

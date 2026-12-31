@@ -1,0 +1,106 @@
+{
+  "schema": "xia.extension.package.v1",
+  "id": "dev.example.md-country-history-politics",
+  "name": "千禧黎明 · 国家历史政党",
+  "description": "Party support and localized names in the Millennium Dawn country history editor.",
+  "version": "1.1.8",
+  "publisher": "Independent XIAPACK author",
+  "license": "MIT",
+  "apiVersion": "2.0",
+  "host": {
+    "minVersion": "0.2.2",
+    "maxVersionExclusive": "3.0.0"
+  },
+  "games": [
+    "hoi4"
+  ],
+  "modSupport": {
+    "vanilla": false,
+    "mods": [
+      {
+        "workshopId": "2777392649",
+        "version": "2.0.3"
+      }
+    ]
+  },
+  "entrypoints": {
+    "ui": "ui/index.html"
+  },
+  "permissions": [
+    {
+      "capability": "project.read",
+      "patterns": [
+        "history/countries/**/*.txt",
+        "localisation/english/replace/zz_xia_md_party_titles_l_english.yml",
+        "localisation/simp_chinese/replace/zz_xia_md_party_titles_cn_l_simp_chinese.yml"
+      ]
+    },
+    {
+      "capability": "project.draft.propose",
+      "patterns": [
+        "localisation/english/replace/zz_xia_md_party_titles_l_english.yml",
+        "localisation/simp_chinese/replace/zz_xia_md_party_titles_cn_l_simp_chinese.yml"
+      ]
+    },
+    {
+      "capability": "project.persistence.propose",
+      "patterns": [
+        "history/countries/**/*.txt",
+        "localisation/english/replace/zz_xia_md_party_titles_l_english.yml",
+        "localisation/simp_chinese/replace/zz_xia_md_party_titles_cn_l_simp_chinese.yml"
+      ],
+      "profiles": ["project.new-file.v1", "hoi4.effective-text.v1"]
+    },
+    {
+      "capability": "hoi4.clausewitz.ast.query"
+    },
+    {
+      "capability": "hoi4.localisation.read"
+    },
+    {
+      "capability": "hoi4.localisation.propose",
+      "patterns": [
+        "localisation/english/replace/zz_xia_md_party_titles_l_english.yml",
+        "localisation/simp_chinese/replace/zz_xia_md_party_titles_cn_l_simp_chinese.yml"
+      ]
+    }
+  ],
+  "contributes": {
+    "tutorials": [
+      {
+        "id": "dev.example.md-country-history-politics.guide",
+        "labels": {
+          "zh-CN": "按日期编辑政党与译名",
+          "en-US": "Edit dated party support and names"
+        },
+        "markdown": {
+          "zh-CN": "打开千禧黎明国家历史，先选日期，再选择要调整的两个支持率槽位。修改党名时核对写入语言，保存前检查历史和本地化草稿。",
+          "en-US": "Open a Millennium Dawn country history and choose the date and the two support slots. Check the write language when editing a party name, then review the history and localisation drafts."
+        }
+      }
+    ],
+    "validators": [
+      {
+        "id": "dev.example.md-country-history-politics.support",
+        "title": "Starting party support",
+        "filePatterns": ["history/countries/**/*.txt"]
+      }
+    ],
+    "editors": [
+      {
+        "id": "dev.example.md-country-history-politics.party-panel",
+        "label": "Millennium Dawn parties",
+        "labels": {
+          "en-US": "Millennium Dawn parties",
+          "zh-CN": "千禧黎明政党"
+        },
+        "fileOpenMode": "augment",
+        "fileKinds": ["country-history"],
+        "persistence": { "profile": "hoi4.effective-text.v1" },
+        "filePatterns": [
+          "history/countries/**/*.txt"
+        ]
+      }
+    ]
+  }
+}

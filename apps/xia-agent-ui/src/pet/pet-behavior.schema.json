@@ -1,0 +1,199 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["schema", "id", "version", "author", "host", "displayName", "description", "renderer", "atlases", "animations"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "xia-agent.pet-pack.v3" },
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$" },
+    "version": { "$ref": "#/definitions/version" },
+    "author": { "type": "string", "pattern": "\\S" },
+    "host": {
+      "type": "object", "additionalProperties": false, "required": ["minVersion", "maxVersionExclusive"],
+      "properties": {
+        "minVersion": { "$ref": "#/definitions/version" },
+        "maxVersionExclusive": { "$ref": "#/definitions/version" }
+      }
+    },
+    "displayName": { "type": "string", "pattern": "\\S" },
+    "description": { "type": "string" },
+    "previewPath": { "enum": ["preview.png", "preview.webp"] },
+    "renderer": { "const": "spritesheet" },
+    "atlases": {
+      "type": "object", "minProperties": 1, "maxProperties": 128,
+      "propertyNames": { "$ref": "#/definitions/id" }, "additionalProperties": { "$ref": "#/definitions/atlas" }
+    },
+    "lookBlink": { "$ref": "#/definitions/lookBlink" },
+    "lookDirections": {
+      "type": "object", "additionalProperties": false, "required": ["atlas", "startRow"],
+      "properties": {
+        "atlas": { "$ref": "#/definitions/id" },
+        "startRow": { "type": "integer", "minimum": 0, "maximum": 62 }
+      }
+    },
+    "animations": {
+      "type": "object", "maxProperties": 256,
+      "required": ["idle"],
+      "propertyNames": { "$ref": "#/definitions/id" },
+      "additionalProperties": { "$ref": "#/definitions/animation" }
+    },
+    "speechPools": {
+      "type": "object", "maxProperties": 64,
+      "propertyNames": { "$ref": "#/definitions/id" },
+      "additionalProperties": { "$ref": "#/definitions/speechPool" }
+    },
+    "exerciseProfile": { "$ref": "#/definitions/exerciseProfile" },
+    "audio": {
+      "type": "object", "maxProperties": 128, "propertyNames": { "$ref": "#/definitions/id" },
+      "additionalProperties": { "type": "string", "pattern": "^audio/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,95}\\.(ogg|mp3|wav)$" }
+    },
+    "soundPools": {
+      "type": "object", "maxProperties": 64, "propertyNames": { "$ref": "#/definitions/id" },
+      "additionalProperties": { "type": "array", "minItems": 1, "maxItems": 32, "items": { "$ref": "#/definitions/id" } }
+    },
+    "hitboxes": {
+      "type": "object", "maxProperties": 16, "propertyNames": { "$ref": "#/definitions/id" },
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false, "required": ["x", "y", "width", "height"],
+        "properties": {
+          "x": { "$ref": "#/definitions/unit" }, "y": { "$ref": "#/definitions/unit" },
+          "width": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+          "height": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }
+        }
+      }
+    },
+    "stateVars": {
+      "type": "object", "maxProperties": 16, "propertyNames": { "$ref": "#/definitions/id" },
+      "additionalProperties": { "$ref": "#/definitions/stateValue" }
+    },
+    "triggers": { "type": "array", "maxItems": 128, "items": { "$ref": "#/definitions/trigger" } }
+  },
+  "definitions": {
+    "totalAtlasPixels": { "const": 67108864, "description": "Maximum sum of width times height over distinct atlas files." },
+    "version": { "type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$" },
+    "atlas": {
+      "type": "object", "additionalProperties": false, "required": ["path", "cellWidth", "cellHeight", "columns", "rows"],
+      "properties": {
+        "path": { "type": "string", "pattern": "^atlases/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,95}\\.(webp|png)$" },
+        "cellWidth": { "type": "integer", "minimum": 32, "maximum": 512 },
+        "cellHeight": { "type": "integer", "minimum": 32, "maximum": 512 },
+        "columns": { "type": "integer", "minimum": 1, "maximum": 32 },
+        "rows": { "type": "integer", "minimum": 1, "maximum": 64 }
+      }
+    },
+    "lookBlink": {
+      "type": "object", "additionalProperties": false, "required": ["atlas"],
+      "properties": {
+        "atlas": { "$ref": "#/definitions/id" },
+        "initialDelayMin": { "$ref": "#/definitions/blinkTime" }, "initialDelayMax": { "$ref": "#/definitions/blinkTime" },
+        "intervalMin": { "$ref": "#/definitions/blinkTime" }, "intervalMax": { "$ref": "#/definitions/blinkTime" },
+        "closeMs": { "$ref": "#/definitions/blinkTime" }, "holdMs": { "$ref": "#/definitions/blinkTime" }, "openMs": { "$ref": "#/definitions/blinkTime" }
+      }
+    },
+    "blinkTime": { "type": "integer", "minimum": 1, "maximum": 60000 },
+    "unit": { "type": "number", "minimum": 0, "maximum": 1 },
+    "stateValue": { "type": ["number", "string", "boolean"] },
+    "id": {
+      "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$",
+      "not": { "enum": ["constructor", "prototype"] }
+    },
+    "speechList": {
+      "type": "array", "minItems": 1, "maxItems": 24,
+      "items": { "type": "string" }
+    },
+    "speechPool": {
+      "oneOf": [
+        { "$ref": "#/definitions/speechList" },
+        {
+          "type": "object", "minProperties": 1, "maxProperties": 8,
+          "propertyNames": { "type": "string", "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{2,8})*$" },
+          "additionalProperties": { "$ref": "#/definitions/speechList" }
+        }
+      ]
+    },
+    "exerciseProfile": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "speedMultiplier": { "type": "number", "minimum": 0.5, "maximum": 1.6 },
+        "jumpWeight": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "strollWeight": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "roundTripWeight": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "sideStandWeight": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "pauseMsMin": { "type": "integer", "minimum": 200, "maximum": 5000 },
+        "pauseMsMax": { "type": "integer", "minimum": 200, "maximum": 8000 }
+      }
+    },
+    "animation": {
+      "type": "object", "additionalProperties": false, "required": ["atlas", "row", "frames"],
+      "properties": {
+        "atlas": { "$ref": "#/definitions/id" },
+        "mirrorX": { "type": "boolean" },
+        "row": { "type": "integer", "minimum": 0, "maximum": 63 },
+        "frames": { "type": "array", "minItems": 1, "maxItems": 256, "items": { "type": "integer", "minimum": 0, "maximum": 31 } },
+        "frameRows": { "type": "array", "minItems": 1, "maxItems": 256, "items": { "type": "integer", "minimum": 0, "maximum": 63 } },
+        "durations": { "type": "array", "minItems": 1, "maxItems": 256, "items": { "type": "integer", "minimum": 40, "maximum": 60000 } },
+        "loop": { "type": "boolean" }
+      }
+    },
+    "event": { "enum": ["startup", "pointer.click", "pointer.doubleClick", "pointer.down", "pointer.up", "pointer.enter", "pointer.leave", "pointer.headpat", "drag.start", "drag.end", "activity.changed", "movement.changed", "gaze.changed", "edge.changed", "exercise.changed", "context.greet", "work.saved", "work.breakthrough", "window.returned", "session.greeting", "idle", "timer"] },
+    "scalar": { "type": ["string", "number", "boolean", "null"] },
+    "condition": {
+      "oneOf": [
+        {
+          "type": "object", "additionalProperties": false, "required": ["op", "value"],
+          "oneOf": [{ "required": ["field"] }, { "required": ["stateVar"] }],
+          "properties": {
+            "field": { "enum": ["activity", "movement", "hovered", "dragging", "edgeDock", "exercise", "idleMs", "hour", "weekday", "reduceMotion", "gazeDirection", "headpatStreak", "consecutiveFailed", "timePeriod", "soulPresetId", "hitbox"] },
+            "stateVar": { "$ref": "#/definitions/id" },
+            "op": { "enum": ["eq", "ne", "lt", "lte", "gt", "gte", "in", "notIn"] },
+            "value": { "anyOf": [{ "$ref": "#/definitions/scalar" }, { "type": "array", "maxItems": 32, "items": { "$ref": "#/definitions/scalar" } }] }
+          },
+          "allOf": [
+            { "if": { "properties": { "op": { "enum": ["lt", "lte", "gt", "gte"] } } }, "then": { "properties": { "value": { "type": "number" } } } },
+            { "if": { "properties": { "op": { "enum": ["in", "notIn"] } } }, "then": { "properties": { "value": { "type": "array" } } }, "else": { "properties": { "value": { "$ref": "#/definitions/scalar" } } } }
+          ]
+        },
+        { "type": "object", "additionalProperties": false, "required": ["all"], "properties": { "all": { "type": "array", "minItems": 1, "maxItems": 32, "items": { "$ref": "#/definitions/condition" } } } },
+        { "type": "object", "additionalProperties": false, "required": ["any"], "properties": { "any": { "type": "array", "minItems": 1, "maxItems": 32, "items": { "$ref": "#/definitions/condition" } } } },
+        { "type": "object", "additionalProperties": false, "required": ["not"], "properties": { "not": { "$ref": "#/definitions/condition" } } }
+      ]
+    },
+    "trigger": {
+      "type": "object", "additionalProperties": false, "required": ["id", "on"],
+      "anyOf": [{ "required": ["animation"] }, { "required": ["sound"] }, { "required": ["soundPool"] }, { "required": ["setState"] }, { "required": ["speechPool"] }],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "on": { "$ref": "#/definitions/event" },
+        "animation": { "$ref": "#/definitions/id" },
+        "when": { "$ref": "#/definitions/condition" },
+        "priority": { "type": "integer", "minimum": -1000, "maximum": 1000 },
+        "weight": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "cooldownMs": { "type": "integer", "minimum": 0, "maximum": 86400000 },
+        "durationMs": { "type": "integer", "minimum": 40, "maximum": 60000 },
+        "intervalMs": { "type": "integer", "minimum": 250, "maximum": 86400000 },
+        "afterMs": { "type": "integer", "minimum": 250, "maximum": 86400000 },
+        "interruptible": { "type": "boolean" },
+        "consume": { "type": "boolean" },
+        "speechPool": { "$ref": "#/definitions/id" },
+        "sound": { "$ref": "#/definitions/id" }, "soundPool": { "$ref": "#/definitions/id" }, "volume": { "$ref": "#/definitions/unit" },
+        "setState": {
+          "type": "object", "minProperties": 1, "maxProperties": 16, "propertyNames": { "$ref": "#/definitions/id" },
+          "additionalProperties": { "oneOf": [
+            { "$ref": "#/definitions/stateValue" },
+            { "type": "object", "additionalProperties": false, "required": ["delta"], "properties": { "delta": { "type": "number" } } }
+          ] }
+        },
+        "speechChance": { "type": "number", "minimum": 0, "maximum": 1 },
+        "speechDurationMs": { "type": "integer", "minimum": 1200, "maximum": 12000 },
+        "speechBypassQuiet": { "type": "boolean" }
+      },
+      "allOf": [
+        { "not": { "required": ["sound", "soundPool"] } },
+        { "if": { "required": ["volume"] }, "then": { "anyOf": [{ "required": ["sound"] }, { "required": ["soundPool"] }] } },
+        { "if": { "properties": { "on": { "const": "timer" } } }, "then": { "required": ["intervalMs"] } },
+        { "if": { "properties": { "on": { "const": "idle" } } }, "then": { "required": ["afterMs"] } },
+        { "if": { "required": ["consume"], "properties": { "consume": { "const": true } } }, "then": { "properties": { "on": { "enum": ["pointer.click", "pointer.doubleClick"] } } } }
+      ]
+    }
+  }
+}

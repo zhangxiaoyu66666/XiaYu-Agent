@@ -2,17 +2,31 @@
 
 [English](README.md) | **简体中文**
 
-[官方网站](https://trotskyism666.cn) · [内测申请](https://wj.qq.com/s2/27509788/5yiv/) · [hoi4skill](https://github.com/zhangxiaoyu66666/hoi4skill)
+[官方网站](https://xiavoiceagent.com/) · [软件使用说明书](docs/guides/USER_MANUAL.zh-CN.md) · [文档导航](docs/README.md) · [下载 XIAPACK 作者工具包](https://github.com/zhangxiaoyu66666/XiaYu-Agent/archive/refs/heads/main.zip)
 
-夏语智能体是面向 Windows 本地项目与《Hearts of Iron IV》Mod 开发的 AI 工作台。系统以真实文件、依赖 Mod、DLC 和游戏本体为数据源，将项目浏览、脚本理解、结构化编辑、AI 协作、诊断与安全写入放在同一个桌面运行时中。
+夏语智能体是一款面向《钢铁雄心 IV》Mod 作者的 Windows 本地工作台。你可以在当前 Mod、父 Mod、DLC 和游戏本体之间追踪定义，编辑国策树，让 AI 查找引用，在保存前核对源码和差异。
 
-> 当前处于内测阶段。本 GitHub 页面现阶段用于发布技术说明与公开文档，应用程序源代码将在稳定后完整开放。已开放的独立项目见 [hoi4skill](https://github.com/zhangxiaoyu66666/hoi4skill)。
+**使用软件**请从[使用说明书](docs/guides/USER_MANUAL.zh-CN.md)开始。夏语智能体桌面应用保持闭源。[MIT 许可证](packages/xiapack-sdk/LICENSE)适用于[扩展 SDK](packages/xiapack-sdk/)。GitHub ZIP 提供开发工具和文档。
+
+## 制作插件
+
+完整解压 ZIP，在包含 `build-xiapack.mjs` 的目录打开 PowerShell。[工具包入门](AUTHOR_KIT.md)带你完成构建、安装、验证和更新。清单中的 `apiVersion` 填 `"2.0"`，随包 SDK 的版本是 `2.0.2`。
+
+| 想做什么 | 从这里开始 |
+| --- | --- |
+| 只用 PowerShell 制作脚本补全 | [清单和打包方法](examples/xiapack-script-completions/README.md) |
+| 在工具菜单里加一条命令 | [CSV 工作台](examples/xiapack-api-2-workbench/README.md) |
+| 用 `@` 调出地图选择、表单或抽屉 | [源码内联工具](examples/xiapack-inline-tools/README.md) |
+| 让模型查询脚本效果 | [只读查询工具](examples/xiapack-agent-tools/README.md) |
+| 做一个支持撤销和保存的编辑器 | [最小注释编辑器](docs/guides/CUSTOMIZATION_SDK.zh-CN.md#最小示例的效果与完整文件) |
+
+制作界面插件需要 Node.js 24 和 npm。权限、沙箱和草稿审查见 [XIAPACK 插件规范](docs/guides/XIAPACK_PLUGIN_SYSTEM.zh-CN.md)。制作 Skill、主题、桌宠或语言包可查阅[自定义组件指南](docs/guides/CUSTOMIZATION_SDK.zh-CN.md)。
 
 ![夏语智能体工作区](https://static.trotskyism666.cn/xia-agent-object-storage-20260816-212602/screenshots/%E5%B7%A5%E4%BD%9C%E5%8C%BA.webp)
 
 ## 设计目标
 
-夏语智能体解决的不是“让模型生成一段看似合理的 HOI4 代码”，而是以下工程问题：
+夏语智能体围绕实际 Mod 工程，帮助作者完成以下工作。
 
 - 从当前 Mod、父 Mod、DLC 与游戏本体中解析实际生效的定义；
 - 保留对象的来源层、覆盖关系和可写目标，不把继承内容误写回依赖目录；
@@ -146,20 +160,20 @@ Agent 不直接接收整个项目文本。每轮任务按需组装上下文：
 
 ### Skill
 
-支持标准 `SKILL.md` 目录或 ZIP 包的安装、更新、删除和运行时加载。普通 Skill 为 Agent 提供专业工作流程；Template Skill 可以按项目绑定文本结构与表达合同。制作、打包和安装方法见 [《Skill 系统》](docs/agent-skill-system.zh-CN.md)，公开实现示例见 [hoi4skill](https://github.com/zhangxiaoyu66666/hoi4skill)。
+支持标准 `SKILL.md` 目录或 ZIP 包的安装、更新、删除和运行时加载。普通 Skill 为 Agent 提供专业工作流程；Template Skill 可以按项目绑定文本结构与表达合同。制作、打包和安装方法见 [《Skill 系统》](docs/guides/agent-skill-system.zh-CN.md)，公开实现示例见 [hoi4skill](https://github.com/zhangxiaoyu66666/hoi4skill)。
 
 ### XIAPACK
 
 XIAPACK 用于扩展文件识别、编辑器、诊断器、导出器、命令和受控 Agent 工具。扩展通过宿主 API 访问项目能力，并使用宿主的权限、草稿和提交链路，不自行绕过文件边界。
 
-完整协议、权限、沙箱、RPC 与生命周期说明见 [《XIAPACK 插件系统》](docs/XIAPACK_PLUGIN_SYSTEM.zh-CN.md)。
+完整协议、权限、沙箱、RPC 与生命周期说明见 [《XIAPACK 插件系统》](docs/guides/XIAPACK_PLUGIN_SYSTEM.zh-CN.md)。
 
 ### 桌宠与主题
 
-桌宠包使用 `.xiadevpet`，提供固定图集合约、九种运行状态和可选角色人格；主题包使用 `.xiadev-theme`，只允许配置受控颜色令牌与图片槽位，二者都不执行任意代码。
+桌宠包使用 `.xiadevpet`，提供固定图集合约、九种运行状态、可选角色人格与声明式动作。主题包使用 `.xiadev-theme`，支持受控颜色、图片、图标、首页媒体和自定义场景。场景 HTML、CSS 与 JavaScript 在现有受限场景宿主中运行，包内容不获得原生文件系统或进程权限。
 
-- [《桌宠包制作说明》](docs/xiadevpet-package-format.zh-CN.md)
-- [《主题包制作说明》](docs/xiadev-theme-pack.zh-CN.md)
+- [《桌宠包制作说明》](docs/guides/xiadevpet-package-format.zh-CN.md)
+- [《主题包制作说明》](docs/guides/xiadev-theme-pack.zh-CN.md)
 
 ## 技术栈
 
@@ -182,23 +196,13 @@ Windows 发行包会携带编译后的前端、Agent runtime 和所需 sidecar�
 - 使用云端模型时，仅当前任务选择的对话和项目上下文会发送给用户配置的模型服务商；
 - 外部 MCP、模型和扩展具有独立的数据边界，具体行为取决于用户启用的服务与权限。
 
-## 当前公开状态
+Windows 应用持续开发中。其他 Paradox 游戏编辑器已预留扩展入口，尚待完整发布。
 
-| 内容 | 状态 |
-| --- | --- |
-| 夏语智能体 Windows 应用 | 内测中 |
-| 夏语智能体技术文档 | 逐步公开 |
-| 夏语智能体程序源代码 | 稳定后完整开放 |
-| [hoi4skill](https://github.com/zhangxiaoyu66666/hoi4skill) | 已开放 |
-| 其他 Paradox 游戏编辑器 | 仅保留扩展入口，尚未作为完整功能发布 |
+## XIAPACK SDK 规范
 
-在应用源代码开放时，本页将补充可复现的开发环境、构建命令、测试矩阵、贡献流程和发行校验说明。在此之前，不提供无法由公开源码验证的构建步骤。
+公开的 [XIAPACK 扩展 SDK](packages/xiapack-sdk) 采用 [MIT 许可证](packages/xiapack-sdk/LICENSE)。查看[插件系统规范](docs/guides/XIAPACK_PLUGIN_SYSTEM.zh-CN.md)、[插件清单 Schema](packages/xiapack-sdk/schemas/xiapack/manifest.schema.json)和 [Mod 适配 Schema](packages/xiapack-sdk/schemas/mod-support.schema.json)。
 
-## 许可证
-
-夏语智能体采用 [MIT License](LICENSE)。当前公开文档以及稳定后开放的项目源代码均按该许可证提供。
-
-项目引用的第三方依赖、游戏名称、Mod 内容、图片、字体、音频及其他素材不因本仓库许可证而改变权利归属，使用时应同时遵守其各自许可证和授权条件。
+文件自身带有单独许可证声明时，以该声明为准。第三方组件、游戏内容和素材适用各自的许可。
 
 ## 非官方声明
 

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xiadev.local/schemas/xiapack/preview-overlay.schema.json",
+  "type": "object",
+  "required": ["gestureId"],
+  "additionalProperties": false,
+  "anyOf": [{"required": ["state"]}, {"required": ["historyInput"]}],
+  "properties": {
+    "gestureId": {"type": "string", "pattern": "^[A-Za-z0-9_.-]{1,96}$"},
+    "state": {"$ref": "opening.schema.json#/$defs/openingGui/properties/runtime/properties/state"},
+    "historyInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "history": {
+          "type": "object",
+          "propertyNames": {"$ref": "runtime-and-services.schema.json#/$defs/runtimeEvaluatorList/items/properties/readHistory/items"}
+        },
+        "scalars": {
+          "type": "object",
+          "maxProperties": 128,
+          "propertyNames": {"$ref": "runtime-and-services.schema.json#/$defs/runtimeIdentifier"},
+          "additionalProperties": {"type": ["number", "null"]}
+        }
+      }
+    }
+  }
+}

@@ -2,17 +2,31 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-[Official Website](https://trotskyism666.cn) · [Closed Beta Application](https://wj.qq.com/s2/27509788/5yiv/) · [hoi4skill](https://github.com/zhangxiaoyu66666/hoi4skill)
+[Website](https://xiavoiceagent.com/) · [User manual](docs/guides/USER_MANUAL.md) · [Documentation](docs/README.md) · [Download the XIAPACK Author Kit](https://github.com/zhangxiaoyu66666/XiaYu-Agent/archive/refs/heads/main.zip)
 
-XiaYu Agent is a Windows desktop AI workspace for local projects and *Hearts of Iron IV* mod development. It brings project navigation, script intelligence, structured editors, AI collaboration, diagnostics, and guarded file writes into one local runtime backed by real project files, dependency mods, DLC, and the game installation.
+XiaYu Agent is a Windows workspace for *Hearts of Iron IV* mod authors. Explore definitions across your mod, its dependencies, DLC and the base game. Edit a focus tree, ask the Agent to trace a reference, or inspect a change in source before saving it to your mod.
 
-> XiaYu Agent is currently in closed beta. This repository publishes the technical documentation first. The complete application source code will be released under the MIT License after the runtime and public interfaces are stable. The independently maintained [hoi4skill](https://github.com/zhangxiaoyu66666/hoi4skill) project is already open source.
+**Using the app?** Start with the [user manual](docs/guides/USER_MANUAL.md). The desktop application is closed source. The [MIT license](packages/xiapack-sdk/LICENSE) applies to the [extension SDK](packages/xiapack-sdk/). The GitHub ZIP contains authoring tools and documentation.
+
+## Build a plugin
+
+Extract the ZIP and open PowerShell in the directory containing `build-xiapack.mjs`. The [Author Kit walkthrough](AUTHOR_KIT.md) covers building, installing, testing and updating. Set `apiVersion` to `"2.0"` in your manifest. The included SDK is `2.0.2`.
+
+| Goal | Start here |
+| --- | --- |
+| Add a script completion using only PowerShell | [Manifest and instructions](examples/xiapack-script-completions/README.md) |
+| Open a command from Tools | [CSV workbench](examples/xiapack-api-2-workbench/README.md) |
+| Open a picker, form or drawer with `@` | [Inline commands](examples/xiapack-inline-tools/README.md) |
+| Let the Agent find scripted effects | [Read-only search](examples/xiapack-agent-tools/README.md) |
+| Build an editor with Undo and Save | [Minimal comment editor](docs/guides/CUSTOMIZATION_SDK.md#complete-minimal-example) |
+
+For UI plugins use Node.js 24 and npm. The [XIAPACK guide](docs/guides/XIAPACK_PLUGIN_SYSTEM.md) explains permissions, sandboxing and draft review. The [customization guide](docs/guides/CUSTOMIZATION_SDK.md) also covers Skills, themes, desktop pets and language packs.
 
 ![XiaYu Agent workspace](https://static.trotskyism666.cn/xia-agent-object-storage-20260816-212602/screenshots/%E5%B7%A5%E4%BD%9C%E5%8C%BA.webp)
 
 ## Design Goals
 
-XiaYu Agent is not designed to merely produce plausible-looking HOI4 snippets. It addresses the engineering problems around real mod projects:
+XiaYu Agent helps authors manage changes across real mod projects.
 
 - resolve definitions from the current mod, dependency mods, DLC, and the base game;
 - preserve source layers, override relationships, and writable targets;
@@ -146,20 +160,20 @@ XiaYu Agent exposes HOI4 project search, object reads, script diagnostics, GFX, 
 
 ### Skill
 
-Standard `SKILL.md` directories and ZIP archives can be installed, updated, removed, and loaded at runtime. Ordinary Skills provide professional workflows to the Agent; Template Skills bind structured writing contracts to a project. See [Skill System](docs/agent-skill-system.md). The open-source [hoi4skill](https://github.com/zhangxiaoyu66666/hoi4skill) project is a production example.
+Standard `SKILL.md` directories and ZIP archives can be installed, updated, removed, and loaded at runtime. Ordinary Skills provide professional workflows to the Agent; Template Skills bind structured writing contracts to a project. See [Skill System](docs/guides/agent-skill-system.md). The independently maintained [hoi4skill](https://github.com/zhangxiaoyu66666/hoi4skill) project is a production example.
 
 ### XIAPACK
 
 XIAPACK extends file recognition, editors, diagnostics, exporters, commands, and controlled Agent tools. Extensions reach project capabilities through the Host API and reuse the host permission, draft, and commit pipeline instead of bypassing file boundaries.
 
-See [XIAPACK Plugin System](docs/XIAPACK_PLUGIN_SYSTEM.md) for the package format, permissions, sandbox, RPC surface, and lifecycle.
+See [XIAPACK Plugin System](docs/guides/XIAPACK_PLUGIN_SYSTEM.md) for the package format, permissions, sandbox, RPC surface, and lifecycle.
 
 ### Desktop Pets and Themes
 
-Desktop pet packages use `.xiadevpet` and contain a fixed animation atlas, nine runtime states, and an optional default persona. Theme packages use `.xiadev-theme` and are limited to approved color tokens and image slots. Neither format executes arbitrary code.
+Desktop pet packages use `.xiadevpet` and contain a fixed animation atlas, nine runtime states, an optional persona, and declarative actions. Theme packages use `.xiadev-theme` for approved color tokens, images, icons, home media, and custom scenes. Scene HTML, CSS, and JavaScript run inside the existing restricted scene host; package contents do not receive native filesystem or process access.
 
-- [Desktop Pet Package Guide](docs/xiadevpet-package-format.md)
-- [Theme Package Guide](docs/xiadev-theme-pack.md)
+- [Desktop Pet Package Guide](docs/guides/xiadevpet-package-format.md)
+- [Theme Package Guide](docs/guides/xiadev-theme-pack.md)
 
 ## Technology Stack
 
@@ -182,23 +196,13 @@ Windows releases bundle the compiled frontend, Agent runtime, and required sidec
 - With a cloud model, only the conversation and project context selected for the current task are sent to the configured provider.
 - External MCP servers, model providers, and extensions have independent data boundaries determined by what the user enables.
 
-## Public Status
+The Windows application is in active development. Editors for other Paradox games have extension points and are pending full releases.
 
-| Component | Status |
-| --- | --- |
-| XiaYu Agent for Windows | Closed beta |
-| Technical documentation | Published incrementally |
-| Application source code | Full release after stabilization |
-| [hoi4skill](https://github.com/zhangxiaoyu66666/hoi4skill) | Open source |
-| Editors for other Paradox games | Extension points only; not released as complete products |
+## XIAPACK SDK specification
 
-When the application source is released, this page will include a reproducible development environment, build commands, test matrix, contribution workflow, and release validation. Until then, it intentionally does not publish build instructions that cannot be verified from public source.
+The public [XIAPACK Extension SDK](packages/xiapack-sdk) is available under the [MIT License](packages/xiapack-sdk/LICENSE). See the [plugin system specification](docs/guides/XIAPACK_PLUGIN_SYSTEM.md), the [plugin manifest schema](packages/xiapack-sdk/schemas/xiapack/manifest.schema.json), and the [Mod compatibility schema](packages/xiapack-sdk/schemas/mod-support.schema.json).
 
-## License
-
-XiaYu Agent is available under the [MIT License](LICENSE). The public documentation and the application source code released after stabilization use this license.
-
-Third-party dependencies, game names, mod content, images, fonts, audio, and other assets retain their respective ownership and license terms.
+Files with their own license notice are governed by that notice. Third-party components, game content, and assets retain their respective licenses.
 
 ## Unofficial Project Notice
 

@@ -1,0 +1,45 @@
+{
+  "schema": "xia.extension.package.v1",
+  "id": "dev.example.effect-search",
+  "name": "HOI4 Scripted Effect Search",
+  "version": "1.0.0",
+  "publisher": "Xia Agent Examples",
+  "license": "MIT",
+  "apiVersion": "2.0",
+  "host": { "minVersion": "0.2.2" },
+  "games": ["hoi4"],
+  "entrypoints": {},
+  "permissions": [
+    { "capability": "project.read", "patterns": ["common/scripted_effects/**/*.txt"] }
+  ],
+  "contributes": {
+    "objectTypes": [{ "id": "dev.example.effect-search.effect" }],
+    "objectProviders": [{
+      "id": "dev.example.effect-search.definitions",
+      "objectType": "dev.example.effect-search.effect",
+      "source": "hoi4-ast-jsonpath",
+      "filePatterns": ["common/scripted_effects/**/*.txt"],
+      "extractor": { "nodes": "$[*]", "id": "$.key" }
+    }],
+    "agentTools": [{
+      "id": "dev.example.effect-search.find",
+      "title": "Find scripted effects",
+      "summary": "Search effective HOI4 scripted effect definitions by ID. Continue with nextCursor until it is null.",
+      "conversationModes": ["workbench"],
+      "readOnly": true,
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "query": { "type": "string" },
+          "limit": { "type": "integer", "minimum": 1, "maximum": 100 },
+          "cursor": { "type": "string" }
+        }
+      },
+      "runtime": {
+        "type": "objectProvider",
+        "providerId": "dev.example.effect-search.definitions"
+      }
+    }]
+  }
+}

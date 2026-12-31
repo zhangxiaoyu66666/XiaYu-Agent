@@ -1,0 +1,207 @@
+{
+  "schema": "xia.extension.package.v1",
+  "id": "dev.example.hoi4-archive-image-styles",
+  "name": "HOI4 Archive Image Styles",
+  "description": "An original archive frame with photo masks for leaders, advisors and radio stations.",
+  "version": "1.0.4",
+  "publisher": "Xia Agent Examples",
+  "license": "MIT",
+  "apiVersion": "2.0",
+  "host": {
+    "minVersion": "0.2.2",
+    "maxVersionExclusive": "3.0.0"
+  },
+  "games": [
+    "hoi4"
+  ],
+  "entrypoints": {},
+  "contributes": {
+    "tutorials": [
+      {
+        "id": "dev.example.hoi4-archive-image-styles.guide",
+        "labels": {
+          "zh-CN": "套用档案风图片样式",
+          "en-US": "Apply an archive image style"
+        },
+        "markdown": {
+          "zh-CN": "从领导人、顾问或电台的图片编辑入口选择档案风模板。检查裁剪范围及预览，确认后再将输出加入草稿。",
+          "en-US": "Choose the archive style from a leader, advisor or radio image editor. Check the crop and preview before adding the output to a draft."
+        }
+      }
+    ],
+    "imageTemplates": [
+      {
+        "id": "archive-leader",
+        "labels": {
+          "zh-CN": "档案风（领导人）",
+          "en-US": "Archive (Leader)"
+        },
+        "editorSlot": "leader",
+        "outputs": [
+          {
+            "id": "archive-leader",
+            "size": [
+              156,
+              210
+            ],
+            "format": "dds",
+            "frames": [
+              {
+                "photoRect": [
+                  12,
+                  12,
+                  132,
+                  184
+                ],
+                "background": "assets/image-styles/archive-leader/background.png",
+                "mask": "assets/image-styles/archive-leader/mask.png",
+                "overlay": "assets/image-styles/archive-leader/overlay.png"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "archive-advisor",
+        "labels": {
+          "zh-CN": "档案风（顾问）",
+          "en-US": "Archive (Advisor)"
+        },
+        "editorSlot": "advisor",
+        "outputs": [
+          {
+            "id": "archive-advisor",
+            "size": [
+              65,
+              67
+            ],
+            "format": "dds",
+            "frames": [
+              {
+                "photoRect": [
+                  5,
+                  4,
+                  55,
+                  58
+                ],
+                "background": "assets/image-styles/archive-advisor/background.png",
+                "mask": "assets/image-styles/archive-advisor/mask.png",
+                "overlay": "assets/image-styles/archive-advisor/overlay.png"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "archive-radio",
+        "labels": {
+          "zh-CN": "档案风（电台）",
+          "en-US": "Archive (Radio)"
+        },
+        "editorSlot": "radio",
+        "outputs": [
+          {
+            "id": "archive-radio",
+            "size": [
+              152,
+              120
+            ],
+            "format": "dds",
+            "frames": [
+              {
+                "photoRect": [
+                  10,
+                  8,
+                  132,
+                  104
+                ],
+                "background": "assets/image-styles/archive-radio/background.png",
+                "mask": "assets/image-styles/archive-radio/mask.png",
+                "overlay": "assets/image-styles/archive-radio/overlay.png"
+              },
+              {
+                "photoRect": [
+                  10,
+                  8,
+                  132,
+                  104
+                ],
+                "background": "assets/image-styles/archive-radio/background.png",
+                "mask": "assets/image-styles/archive-radio/mask.png",
+                "overlay": "assets/image-styles/archive-radio/overlay.png",
+                "wear": {
+                  "asset": "assets/image-styles/archive-radio/selectedOverlay.png",
+                  "opacity": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "archive-leader-mono",
+        "labels": {
+          "zh-CN": "黑白档案风（领导人）",
+          "en-US": "Monochrome Archive (Leader)"
+        },
+        "editorSlot": "leader",
+        "outputs": [
+          {
+            "id": "archive-leader-mono",
+            "size": [
+              156,
+              210
+            ],
+            "format": "dds",
+            "frames": [
+              {
+                "photoRect": [
+                  12,
+                  12,
+                  132,
+                  184
+                ],
+                "background": "assets/image-styles/archive-leader/background.png",
+                "mask": "assets/image-styles/archive-leader/mask.png",
+                "overlay": "assets/image-styles/archive-leader/overlay.png",
+                "desaturate": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "archive-advisor-mono",
+        "labels": {
+          "zh-CN": "黑白档案风（顾问）",
+          "en-US": "Monochrome Archive (Advisor)"
+        },
+        "editorSlot": "advisor",
+        "outputs": [
+          {
+            "id": "archive-advisor-mono",
+            "size": [
+              65,
+              67
+            ],
+            "format": "dds",
+            "frames": [
+              {
+                "photoRect": [
+                  5,
+                  4,
+                  55,
+                  58
+                ],
+                "background": "assets/image-styles/archive-advisor/background.png",
+                "mask": "assets/image-styles/archive-advisor/mask.png",
+                "overlay": "assets/image-styles/archive-advisor/overlay.png",
+                "desaturate": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "schema": "xia.extension.package.v1",
+  "id": "dev.example.workbench",
+  "name": "CSV workbench",
+  "version": "1.0.2",
+  "publisher": "Xia Agent Examples",
+  "license": "MIT",
+  "apiVersion": "2.0",
+  "host": { "minVersion": "0.2.0", "maxVersionExclusive": "3.0.0" },
+  "games": ["hoi4"],
+  "entrypoints": { "ui": "ui/index.html" },
+  "permissions": [
+    { "capability": "host.localFile.import" },
+    { "capability": "host.localFile.export" }
+  ],
+  "contributes": {
+    "tutorials": [
+      {
+        "id": "dev.example.workbench.guide",
+        "labels": {
+          "zh-CN": "另存 CSV 副本",
+          "en-US": "Save a CSV copy"
+        },
+        "markdown": {
+          "zh-CN": "在工具菜单中选择 CSV 工具，选取本地文件后再另存副本。取消文件选择不会修改原件。",
+          "en-US": "Open the CSV tool from Tools, pick a local file and save a copy. Cancelling the chooser leaves the source intact."
+        }
+      }
+    ],
+    "commands": [
+      {
+        "id": "dev.example.workbench.copy-csv",
+        "title": "Copy CSV",
+        "labels": { "en-US": "Copy CSV", "zh-CN": "复制 CSV" },
+        "placements": ["toolsMenu"],
+        "ui": { "presentation": "modal", "width": 480, "height": 250 }
+      }
+    ]
+  }
+}

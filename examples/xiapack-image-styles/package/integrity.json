@@ -1,0 +1,16 @@
+{
+  "schema": "xia.extension.integrity.v1",
+  "files": {
+    "assets/image-styles/archive-advisor/background.png": "6846c95e934c5f31eee0c7f371cef775346cb83a6cfd0d6b38430a5e080ef436",
+    "assets/image-styles/archive-advisor/mask.png": "d76c43fa8224edbe4f2770dd0918f6403435b4e2273fe5a622877ae29b9795c0",
+    "assets/image-styles/archive-advisor/overlay.png": "dfbe4504502f5b705375607080415bf2a71f47e35593b609e672974e53cf13f2",
+    "assets/image-styles/archive-leader/background.png": "eb7725a9690cef1d31ae069bc36a2c0452c4ed0e2ca7589e675b47d19def6110",
+    "assets/image-styles/archive-leader/mask.png": "23924faf5feda2a8180f6c5a00bb1ecc8b06543de6e279a0a9b698beb88a1886",
+    "assets/image-styles/archive-leader/overlay.png": "d843d53d2a97defc8fd72eb009d7d8d7b3e832cdab4322ab7c0fae60f3502f44",
+    "assets/image-styles/archive-radio/background.png": "713571827b5a1a0e321df0f1f3caced0346d525b1b7a9f47b30d931064a943d7",
+    "assets/image-styles/archive-radio/mask.png": "053ef096a0def629e582a034f93dc32734f13d1018bbf697f07d1f5944a0f1b2",
+    "assets/image-styles/archive-radio/overlay.png": "ccf8abb1b05aaef392e78f8aefe53807e1847c95214f61318bf4d27faf4a6142",
+    "assets/image-styles/archive-radio/selectedOverlay.png": "04f47df853eaf04b6c240e2b398409ba6e6f624f0d7ede6f5664a2b254ae10d7",
+    "manifest.json": "9613b694a19564fbcc73516a3af50bca5cfff8fcd7328e9dd73b51c7a73c74bc"
+  }
+}

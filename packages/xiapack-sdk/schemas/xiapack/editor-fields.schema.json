@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xiadev.local/schemas/xiapack/editor-fields.schema.json",
+  "$defs": {
+    "editorField": {
+      "type": "object",
+      "required": ["id", "objectKind", "blockPath", "binding", "labels", "filePatterns"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "minLength": 1, "maxLength": 160},
+        "objectKind": {"$ref": "manifest.schema.json#/$defs/fieldObjectKind"},
+        "blockPath": {"type": "array", "maxItems": 16, "items": {"$ref": "manifest.schema.json#/$defs/editorFieldToken"}},
+        "binding": {"$ref": "manifest.schema.json#/$defs/editorFieldBinding"},
+        "validatorId": {"type": "string", "minLength": 1, "maxLength": 160},
+        "ruleIndex": {"type": "integer", "minimum": 0, "maximum": 63},
+        "labels": {"$ref": "manifest.schema.json#/$defs/builtinLabels"},
+        "filePatterns": {"$ref": "manifest.schema.json#/$defs/builtinPatterns"}
+      },
+      "dependentRequired": {"validatorId": ["ruleIndex"], "ruleIndex": ["validatorId"]}
+    },
+    "editorFieldToken": {"type": "string", "maxLength": 128, "pattern": "^[A-Za-z0-9_:.@/+\\-]+$"},
+    "editorFieldCellType": {"enum": ["string", "number", "bool"]},
+    "editorFieldEntityKind": {
+      "enum": ["country_tag", "state", "province", "focus", "event", "idea", "character", "technology"]
+    },
+    "editorFieldColorFormat": {"enum": ["rgb", "hsv", "hex"]},
+    "editorFieldScriptKind": {"enum": ["syntax", "effect", "trigger", "modifier"]},
+    "editorFieldColumn": {
+      "type": "object",
+      "required": ["key", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "key": {"$ref": "manifest.schema.json#/$defs/editorFieldToken"},
+        "label": {"type": "string", "minLength": 1, "maxLength": 200},
+        "type": {
+          "enum": [
+            "string",
+            "number",
+            "bool",
+            "enum",
+            "sprite",
+            "entity",
+            "color",
+            "localisation",
+            "script",
+            "image"
+          ]
+        },
+        "options": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 128,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1, "maxLength": 4096}
+        },
+        "entityKind": {"$ref": "manifest.schema.json#/$defs/editorFieldEntityKind"},
+        "format": {"$ref": "manifest.schema.json#/$defs/editorFieldColorFormat"},
+        "scriptKind": {"$ref": "manifest.schema.json#/$defs/editorFieldScriptKind"},
+        "file": {"type": "string", "minLength": 5, "maxLength": 512},
+        "size": {"$ref": "manifest.schema.json#/$defs/imageTemplateDimensions"},
+        "templateId": {"$ref": "manifest.schema.json#/$defs/editorFieldToken"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"type": {"const": "enum"}}},
+          "then": {"required": ["options"]},
+          "else": {"not": {"required": ["options"]}}
+        },
+        {
+          "if": {"properties": {"type": {"const": "entity"}}},
+          "then": {"required": ["entityKind"]},
+          "else": {"not": {"required": ["entityKind"]}}
+        },
+        {
+          "if": {"properties": {"type": {"const": "color"}}},
+          "then": {"required": ["format"]},
+          "else": {"not": {"required": ["format"]}}
+        },
+        {
+          "if": {"properties": {"type": {"const": "script"}}},
+          "then": {"required": ["scriptKind"]},
+          "else": {"not": {"required": ["scriptKind"]}}
+        },
+        {
+          "if": {"properties": {"type": {"const": "image"}}},
+          "then": {"required": ["size"]},
+          "else": {
+            "not": {
+              "anyOf": [{"required": ["file"]}, {"required": ["size"]}, {"required": ["templateId"]}]
+            }
+          }
+        }
+      ]
+    },
+    "editorFieldWidget": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind"],
+          "additionalProperties": false,
+          "properties": {"kind": {"enum": ["sprite", "localisation"]}}
+        },
+        {
+          "type": "object",
+          "required": ["kind", "scriptKind"],
+          "additionalProperties": false,
+          "properties": {"kind": {"const": "script"}, "scriptKind": {"$ref": "manifest.schema.json#/$defs/editorFieldScriptKind"}}
+        },
+        {
+          "type": "object",
+          "required": ["kind", "entityKind"],
+          "additionalProperties": false,
+          "properties": {"kind": {"const": "entity"}, "entityKind": {"$ref": "manifest.schema.json#/$defs/editorFieldEntityKind"}}
+        },
+        {
+          "type": "object",
+          "required": ["kind", "format"],
+          "additionalProperties": false,
+          "properties": {"kind": {"const": "color"}, "format": {"$ref": "manifest.schema.json#/$defs/editorFieldColorFormat"}}
+        },
+        {
+          "type": "object",
+          "required": ["kind", "file", "size"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {"const": "image"},
+            "file": {"type": "string", "minLength": 5, "maxLength": 512},
+            "size": {"$ref": "manifest.schema.json#/$defs/imageTemplateDimensions"},
+            "templateId": {"$ref": "manifest.schema.json#/$defs/editorFieldToken"}
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {"const": "structured-list"},
+            "itemType": {"$ref": "manifest.schema.json#/$defs/editorFieldCellType"},
+            "columns": {"type": "array", "maxItems": 16, "items": {"$ref": "manifest.schema.json#/$defs/editorFieldColumn"}}
+          }
+        }
+      ]
+    }
+  }
+}

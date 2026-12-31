@@ -1,0 +1,74 @@
+{
+  "schema": "xia.extension.package.v1",
+  "id": "dev.example.mdard-script-language",
+  "name": "Millennium Dawn: Red Dream Script Language",
+  "description": "Party support and labour union opinion for Red Dream 0.10.",
+  "version": "1.0.3",
+  "publisher": "example",
+  "license": "MIT",
+  "apiVersion": "2.0",
+  "host": { "minVersion": "0.2.2", "maxVersionExclusive": "3.0.0" },
+  "games": ["hoi4"],
+  "modSupport": { "mods": [{ "workshopId": "2793633114", "version": "0.10" }] },
+  "entrypoints": {},
+  "contributes": {
+    "tutorials": [
+      {
+        "id": "dev.example.mdard-script-language.guide",
+        "labels": {
+          "zh-CN": "搜索红梦脚本补全",
+          "en-US": "Search Red Dream completions"
+        },
+        "markdown": {
+          "zh-CN": "在红梦工程的效果块中按党派名称、支持率或工会好感度搜索。核对补全给出的数组位置和改变量，再提交脚本。",
+          "en-US": "Search an effect block in Red Dream by party name, support or labour union opinion. Review the array index and change amount before accepting the edit."
+        }
+      }
+    ],
+    "scriptCompletions": [
+      {
+        "id": "dev.example.mdard-script-language.party-support",
+        "kind": "effect",
+        "insertText": "add_to_variable = {\n\tvar = party_pop_array^{index}\n\tvalue = 0.05\n}",
+        "aliases": {
+          "l_simp_chinese": ["{label}政党支持率", "{label}支持率", "政党支持率槽位 {index}", "党派支持率 {index}"],
+          "l_english": ["{label} party support", "party support slot {index}", "party_pop_array^{index}"]
+        },
+        "explanation": {
+          "effect": "add_to_variable",
+          "variableArray": {
+            "name": "party_pop_array",
+            "start": 4,
+            "end": 9,
+            "labels": {
+              "l_simp_chinese": ["新兴主义共产主义", "新兴主义左翼激进主义", "新兴主义反动主义", "新兴主义专制主义", "新兴主义温和什叶派革命主义", "新兴主义强硬伊斯兰革命主义"],
+              "l_english": ["Emerging Communist", "Emerging Radical Left", "Emerging Reactionary", "Emerging Autocratic", "Emerging Moderate Shiite Revolutionary", "Emerging Hardline Islamist Revolutionary"]
+            }
+          },
+          "text": {
+            "l_simp_chinese": "{label}政党支持率 {signedValue}（{percentagePoints} 个百分点）",
+            "l_english": "{label} party support {signedValue} ({percentagePoints} percentage points)"
+          }
+        }
+      },
+      {
+        "id": "dev.example.mdard-script-language.labour-unions-opinion",
+        "kind": "effect",
+        "insertText": "set_temp_variable = { temp_opinion = 10 }\nchange_labour_unions_opinion = yes",
+        "cursorOffset": 37,
+        "aliases": {
+          "l_simp_chinese": ["工会好感度", "工会评价", "工会支持率"],
+          "l_english": ["labour union opinion", "labor union opinion"]
+        },
+        "explanation": {
+          "effect": "change_labour_unions_opinion",
+          "temporaryVariable": "temp_opinion",
+          "text": {
+            "l_simp_chinese": "工会好感度基础变动 {signedValue}（有工会时生效，受剧本修正和上下限影响）",
+            "l_english": "Labour union opinion base change {signedValue} (requires labour unions and follows scripted modifiers and bounds)"
+          }
+        }
+      }
+    ]
+  }
+}

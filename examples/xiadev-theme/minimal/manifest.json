@@ -1,0 +1,19 @@
+{
+  "schema": "xia-agent.theme-pack.v1",
+  "theme": {
+    "id": "minimal-scene",
+    "version": "1.0.0",
+    "label": "Minimal Scene",
+    "colorScheme": "dark",
+    "tokens": {
+      "appBg": "#111827",
+      "titlebarBg": "#111827",
+      "panel": "#172236",
+      "text": "#f2f7ff",
+      "accent": "#87b5ff"
+    },
+    "scenes": {
+      "startup": { "html": "runtime/startup.html" }
+    }
+  }
+}

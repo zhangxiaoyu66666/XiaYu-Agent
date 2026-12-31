@@ -1,0 +1,64 @@
+<main class="bop-app" data-app data-xiapack-split>
+  <aside class="file-pane" data-xiapack-sidebar>
+    <header class="file-pane-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">◐</span>
+        <strong data-title></strong>
+      </div>
+      <button class="icon-button" type="button" data-refresh aria-label=""></button>
+    </header>
+    <label class="search-field">
+      <span aria-hidden="true">⌕</span>
+      <input type="search" data-file-search>
+    </label>
+    <p class="file-status" data-file-status role="status"></p>
+    <nav class="file-list" data-file-list></nav>
+  </aside>
+
+  <section class="workspace">
+    <div class="empty-state" data-empty-state>
+      <span aria-hidden="true">◫</span>
+      <h2 data-empty-title></h2>
+      <p data-empty-body></p>
+    </div>
+    <div class="editor-shell" data-editor hidden>
+      <header class="editor-header">
+        <div class="editor-identity">
+          <strong data-file-name></strong>
+          <small data-editor-status></small>
+        </div>
+        <div class="header-actions">
+        </div>
+      </header>
+      <div class="editor-nav">
+        <div class="segmented-control" role="tablist">
+          <button type="button" role="tab" data-mode="visual"></button>
+          <button type="button" role="tab" data-mode="source"></button>
+        </div>
+        <div class="bop-picker">
+          <span id="bop-picker-label" data-bop-label></span>
+          <fluent-dropdown appearance="outline" aria-labelledby="bop-picker-label" data-bop-picker>
+            <fluent-listbox></fluent-listbox>
+          </fluent-dropdown>
+        </div>
+      </div>
+      <div class="visual-workspace" data-visual-workspace>
+        <section class="canvas-panel">
+          <div class="canvas-notice" data-visual-notice hidden></div>
+          <div class="axis-scroll">
+            <div class="axis-card" data-axis></div>
+            <section class="bop-decision-links" data-decision-links hidden></section>
+          </div>
+        </section>
+        <aside class="inspector" data-inspector></aside>
+      </div>
+      <section class="source-workspace" data-source-workspace hidden>
+        <div class="source-notice" data-source-notice></div>
+        <div class="source-box" data-source-box>
+          <div data-script-control hidden></div>
+          <fluent-textarea appearance="outline" data-script-fallback data-source spellcheck="false"></fluent-textarea>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>

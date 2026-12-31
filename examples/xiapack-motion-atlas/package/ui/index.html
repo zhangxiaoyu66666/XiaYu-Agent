@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset="utf-8">
+<main>
+  <section id="art" hidden>
+    <label><span data-copy="name"></span><fluent-text-input id="name" appearance="outline"></fluent-text-input></label>
+    <label id="location" hidden><span data-copy="city"></span><fluent-text-input id="city" appearance="outline"></fluent-text-input></label>
+    <label><span data-copy="caption"></span><fluent-text-input id="caption" appearance="outline"></fluent-text-input></label>
+    <div id="ai">
+      <label><span data-copy="prompt"></span><fluent-text-input id="prompt" appearance="outline"></fluent-text-input></label>
+      <fluent-button appearance="outline" id="generate" data-copy="generate"></fluent-button>
+    </div>
+    <fluent-button appearance="outline" id="pick" data-copy="pick"></fluent-button>
+    <fluent-button appearance="outline" id="audio" data-copy="audio"></fluent-button>
+    <fluent-button appearance="primary" id="packed" data-copy="packed"></fluent-button>
+    <fluent-button appearance="outline" id="full" data-copy="full"></fluent-button>
+  </section>
+  <section id="district" hidden>
+    <label><span data-copy="district"></span><fluent-text-input id="label" appearance="outline"></fluent-text-input></label>
+    <fluent-button appearance="outline" id="clear" data-copy="clear"></fluent-button>
+  </section>
+  <output aria-live="polite" id="result"></output>
+</main>
+<script src="extension.js"></script>

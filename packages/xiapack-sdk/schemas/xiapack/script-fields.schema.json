@@ -1,0 +1,209 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xiadev.local/schemas/xiapack/script-fields.schema.json",
+  "$defs": {
+    "editorFieldBinding": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind", "setKey", "clearKey", "flag"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {"const": "flagToggle"},
+            "setKey": {"$ref": "manifest.schema.json#/$defs/editorFieldToken"},
+            "clearKey": {"$ref": "manifest.schema.json#/$defs/editorFieldToken"},
+            "blockValueKey": {"$ref": "manifest.schema.json#/$defs/editorFieldToken"},
+            "inspectNested": {"type": "boolean"},
+            "flag": {"$ref": "manifest.schema.json#/$defs/editorFieldToken"}
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "setKey", "clearKey", "prefix", "enum"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {"const": "prefixedFlagEnum"},
+            "setKey": {"$ref": "manifest.schema.json#/$defs/editorFieldToken"},
+            "clearKey": {"$ref": "manifest.schema.json#/$defs/editorFieldToken"},
+            "blockValueKey": {"$ref": "manifest.schema.json#/$defs/editorFieldToken"},
+            "inspectNested": {"type": "boolean"},
+            "prefix": {"$ref": "manifest.schema.json#/$defs/editorFieldToken"},
+            "enum": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 128,
+              "uniqueItems": true,
+              "items": {"$ref": "manifest.schema.json#/$defs/editorFieldToken"}
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "key", "type"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {"const": "scalar"},
+            "key": {"$ref": "manifest.schema.json#/$defs/editorFieldToken"},
+            "type": {"enum": ["bool", "number", "string", "enum"]},
+            "enum": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 128,
+              "uniqueItems": true,
+              "items": {"type": "string", "minLength": 1, "maxLength": 4096}
+            }
+          },
+          "if": {"properties": {"type": {"const": "enum"}}},
+          "then": {"required": ["enum"]},
+          "else": {"not": {"required": ["enum"]}}
+        },
+        {
+          "type": "object",
+          "required": ["kind", "key", "widget"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {"const": "value"},
+            "key": {"$ref": "manifest.schema.json#/$defs/editorFieldToken"},
+            "widget": {"$ref": "manifest.schema.json#/$defs/editorFieldWidget"}
+          }
+        }
+      ]
+    },
+    "scriptFieldRules": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "required": ["path"],
+        "anyOf": [{"required": ["valueSchema"]}, {"$ref": "manifest.schema.json#/$defs/extendedScriptField"}],
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 16,
+            "items": {"type": "string", "maxLength": 128, "pattern": "^(\\*|[A-Za-z0-9_:.@/-]+)$"}
+          },
+          "valuePrefix": {"type": "string", "minLength": 1, "maxLength": 128},
+          "keyPrefix": {"type": "string", "maxLength": 128, "pattern": "^[A-Za-z0-9_:.@/^+-]*$"},
+          "valueSchema": {"type": ["object", "boolean"]},
+          "valueType": {"enum": ["string", "number", "integer", "boolean", "block", "list"]},
+          "referenceKind": {
+            "type": "string",
+            "maxLength": 160,
+            "pattern": "^[A-Za-z0-9_]+(?:[.-][A-Za-z0-9_-]+)*$"
+          },
+          "referenceLiterals": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 32,
+            "uniqueItems": true,
+            "items": {"type": "string", "maxLength": 128}
+          },
+          "descriptions": {"$ref": "manifest.schema.json#/$defs/builtinLabels"},
+          "supportedScopes": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 16,
+            "uniqueItems": true,
+            "items": {"type": "string", "maxLength": 64, "pattern": "^[a-z][a-z0-9_]*$"}
+          },
+          "scopeContext": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["rootScope", "containerDepth"],
+            "properties": {
+              "rootScope": {"type": "string", "maxLength": 64, "pattern": "^[a-z][a-z0-9_]*$"},
+              "containerDepth": {"type": "integer", "minimum": 0, "maximum": 15},
+              "evaluationKind": {"enum": ["effect", "trigger", "modifier"]}
+            }
+          },
+          "editor": {"$ref": "manifest.schema.json#/$defs/scriptFieldEditor"}
+        }
+      }
+    },
+    "extendedScriptField": {
+      "anyOf": [
+        {"required": ["valueType"]},
+        {"required": ["referenceKind"]},
+        {"required": ["descriptions"]},
+        {"required": ["keyPrefix"]},
+        {"required": ["supportedScopes"]},
+        {"required": ["scopeContext"]},
+        {"required": ["editor"]}
+      ]
+    },
+    "scriptFieldEditor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "objectKind", "objectPathLength", "labels"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1, "maxLength": 160},
+        "objectKind": {"$ref": "manifest.schema.json#/$defs/fieldObjectKind"},
+        "objectPathLength": {"type": "integer", "minimum": 0, "maximum": 15},
+        "labels": {"$ref": "manifest.schema.json#/$defs/builtinLabels"},
+        "widget": {"$ref": "manifest.schema.json#/$defs/editorFieldWidget"}
+      }
+    },
+    "scriptBlockMemberPath": {
+      "oneOf": [
+        {"$ref": "manifest.schema.json#/$defs/editorFieldToken"},
+        {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {"$ref": "manifest.schema.json#/$defs/editorFieldToken"}
+        }
+      ]
+    },
+    "scriptBlockRules": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path"],
+        "anyOf": [{"required": ["requires"]}, {"required": ["uniqueKeys"]}],
+        "properties": {
+          "path": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {"type": "string", "maxLength": 128, "pattern": "^(\\*|[A-Za-z0-9_:.@/-]+)$"}
+          },
+          "requires": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 64,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "oneOf": [{"required": ["field"]}, {"required": ["forbids"]}],
+              "dependentRequired": {"equals": ["when"], "not": ["when"]},
+              "properties": {
+                "when": {"$ref": "manifest.schema.json#/$defs/scriptBlockMemberPath"},
+                "field": {"$ref": "manifest.schema.json#/$defs/scriptBlockMemberPath"},
+                "forbids": {"$ref": "manifest.schema.json#/$defs/scriptBlockMemberPath"},
+                "not": {"type": "boolean"},
+                "equals": {"type": "string", "maxLength": 256}
+              }
+            }
+          },
+          "uniqueKeys": {
+            "oneOf": [
+              {"const": true},
+              {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 64,
+                "uniqueItems": true,
+                "items": {"$ref": "manifest.schema.json#/$defs/editorFieldToken"}
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "xiapack-author-kit",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@fluentui/tokens": "1.0.0-alpha.23",
+    "@fluentui/web-components": "3.0.0",
+    "@microsoft/fast-element": "3.0.1",
+    "@tanstack/virtual-core": "3.17.11",
+    "acorn": "8.19.0",
+    "ajv": "8.20.0",
+    "esbuild": "0.28.2",
+    "picomatch": "4.0.5",
+    "prismjs": "1.30.0",
+    "semver": "7.8.6"
+  }
+}

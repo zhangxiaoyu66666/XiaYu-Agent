@@ -1,0 +1,207 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xiadev.local/schemas/xiapack/runtime-step.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "enum": [
+            "opening",
+            "save"
+          ]
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "saveHandle": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F-]{36}$"
+        }
+      },
+      "required": [
+        "source",
+        "revision",
+        "date"
+      ]
+    },
+    "scope": {
+      "enum": [
+        "country",
+        "state"
+      ]
+    },
+    "subjectId": {
+      "type": "string",
+      "pattern": "^(?:[a-zA-Z0-9]{3}|[0-9]+)$"
+    },
+    "steps": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 30
+    },
+    "timeoutMs": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2000
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "variables": {
+          "type": "object",
+          "maxProperties": 256,
+          "additionalProperties": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "flags": {
+          "type": "object",
+          "maxProperties": 256,
+          "additionalProperties": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "scalars": {
+          "type": "object",
+          "maxProperties": 256,
+          "additionalProperties": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      },
+      "required": []
+    },
+    "script": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 16384
+    },
+    "writes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      }
+    },
+    "evaluatorId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "value": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "snapshot",
+    "scope",
+    "subjectId",
+    "steps"
+  ],
+  "oneOf": [
+    {
+      "required": [
+        "script",
+        "writes"
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "evaluatorId"
+            ]
+          },
+          {
+            "required": [
+              "value"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "required": [
+        "evaluatorId"
+      ],
+      "properties": {
+        "scope": {
+          "const": "country"
+        }
+      },
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "script"
+            ]
+          },
+          {
+            "required": [
+              "writes"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "if": {
+    "properties": {
+      "snapshot": {
+        "properties": {
+          "source": {
+            "const": "save"
+          }
+        }
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "snapshot": {
+        "required": [
+          "saveHandle"
+        ]
+      }
+    },
+    "not": {
+      "required": [
+        "inputs"
+      ]
+    }
+  },
+  "else": {
+    "properties": {
+      "snapshot": {
+        "not": {
+          "required": [
+            "saveHandle"
+          ]
+        }
+      }
+    }
+  }
+}

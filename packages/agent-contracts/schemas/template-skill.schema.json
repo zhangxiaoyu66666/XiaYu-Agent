@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "xia.agent.template_skill.v2",
+  "type": "object",
+  "$defs": {
+    "selectorList": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "pattern": "\\S" },
+      "description": "Full identifiers matched case-insensitively. An omitted or empty array, or the value *, is unrestricted for applicability."
+    },
+    "examples": {
+      "type": "array",
+      "maxItems": 8,
+      "items": { "type": "string", "maxLength": 800 }
+    },
+    "guidance": {
+      "type": "array",
+      "maxItems": 8,
+      "items": { "type": "string", "maxLength": 600 }
+    }
+  },
+  "required": [
+    "schema",
+    "name",
+    "applicability",
+    "contract"
+  ],
+  "properties": {
+    "schema": {
+      "const": "xia.agent.template_skill.v2"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "priority": {
+      "type": "integer"
+    },
+    "locales": { "$ref": "#/$defs/selectorList" },
+    "applicability": {
+      "type": "object",
+      "properties": {
+        "plugins": { "$ref": "#/$defs/selectorList", "description": "Registered plugin IDs." },
+        "editors": { "$ref": "#/$defs/selectorList", "description": "Registered editor IDs, such as hoi4.focus." },
+        "fields": { "$ref": "#/$defs/selectorList", "description": "Field paths provided by the target editor." },
+        "profiles": { "$ref": "#/$defs/selectorList", "description": "Profile IDs supplied by the task." }
+      },
+      "additionalProperties": false
+    },
+    "contract": {
+      "type": "object",
+      "required": [
+        "tone",
+        "perspective",
+        "maxChars"
+      ],
+      "properties": {
+        "tone": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 8
+        },
+        "perspective": {
+          "type": "string"
+        },
+        "maxChars": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8000
+        },
+        "requiredSections": {
+          "type": "array",
+          "maxItems": 12,
+          "items": { "type": "string" }
+        },
+        "preferredTerms": {
+          "type": "array",
+          "maxItems": 40,
+          "items": { "type": "string" }
+        },
+        "forbiddenTerms": {
+          "type": "array",
+          "maxItems": 40,
+          "items": { "type": "string" }
+        },
+        "examples": { "$ref": "#/$defs/examples" },
+        "guidance": { "$ref": "#/$defs/guidance" },
+        "variants": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "required": [
+              "editors",
+              "textType",
+              "guidance"
+            ],
+            "properties": {
+              "editors": { "$ref": "#/$defs/selectorList" },
+              "fields": { "$ref": "#/$defs/selectorList" },
+              "textType": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "perspective": {
+                "type": "string"
+              },
+              "guidance": { "$ref": "#/$defs/guidance" },
+              "examples": { "$ref": "#/$defs/examples" }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "defaults": {
+      "type": "object",
+      "properties": {
+        "editors": { "$ref": "#/$defs/selectorList" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
